@@ -6,7 +6,7 @@ import { getDb } from "@/db";
 import { contests, contestSubmissions } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import ContestClient from "@/components/ContestClient";
-import { Award } from "lucide-react";
+import { Award, Calendar, Clock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -55,9 +55,24 @@ export default async function ContestDetailPage({
           </span>
         </div>
         <p className="text-sm text-[#64748B]">{contest.description}</p>
-        <div className="flex items-center gap-2 text-sm font-bold text-[#F59E0B]">
-          <Award className="w-4 h-4" />
-          جایزه توافقی: {contest.prizeAmount.toLocaleString("fa-IR")} تومان (پرداخت مستقیم خارج از سامانه)
+        <div className="flex flex-wrap items-center gap-4 text-sm">
+          <div className="flex items-center gap-2 font-bold text-[#F59E0B]">
+            <Award className="w-4 h-4" />
+            جایزه توافقی: {contest.prizeAmount.toLocaleString("fa-IR")} تومان (پرداخت مستقیم خارج از سامانه)
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-[#0F4C5C] font-medium">
+            <Clock className="w-4 h-4" />
+            {Math.max(
+              0,
+              Math.ceil((new Date(contest.deadline).getTime() - Date.now()) / 86400000)
+            ).toLocaleString("fa-IR")}{" "}
+            روز باقی‌مانده
+          </div>
+          <div className="flex items-center gap-2 text-xs text-[#64748B]">
+            <Calendar className="w-3.5 h-3.5" />
+            شروع: {new Date(contest.createdAt).toLocaleDateString("fa-IR")} — پایان:{" "}
+            {new Date(contest.deadline).toLocaleDateString("fa-IR")}
+          </div>
         </div>
       </div>
 
