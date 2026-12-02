@@ -32,7 +32,7 @@ export default function LoginPage() {
       if (data.user?.role === "admin") {
         router.push("/admin");
       } else {
-        router.push("/");
+        router.push("/dashboard");
       }
       router.refresh();
     } catch {
@@ -99,7 +99,7 @@ export default function LoginPage() {
 
         <div className="text-xs text-[#64748B] text-center">
           حساب ندارید؟{" "}
-          <Link href="/auth/register" className="text-[#0F4C5C] font-medium">
+          <Link href="/auth/signup" className="text-[#0F4C5C] font-medium">
             ثبت‌نام
           </Link>
         </div>

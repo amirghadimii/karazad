@@ -1,0 +1,134 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+
+export default function SignupPage() {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<"freelancer" | "employer">("freelancer");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, role }),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setError(data.error || "خطا در ثبت‌نام");
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh();
+    } catch {
+      setError("خطا در ارتباط با سرور");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="max-w-md mx-auto px-4 py-12">
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-6 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
+        <div className="space-y-1">
+          <h1 className="text-xl font-bold text-[#0F172A]">ثبت‌نام در کارآزاد</h1>
+          <p className="text-sm text-[#64748B]">
+            حساب رایگان بسازید؛ بدون درصد معامله.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#0F172A]">
+              نام و نام خانوادگی
+            </label>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#0F172A]">
+              ایمیل
+            </label>
+            <input
+              type="email"
+              required
+              dir="ltr"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#0F172A]">
+              رمز عبور (حداقل ۸ کاراکتر)
+            </label>
+            <input
+              type="password"
+              required
+              minLength={8}
+              dir="ltr"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#0F172A]">
+              نقش کاربری
+            </label>
+            <select
+              value={role}
+              onChange={(e) =>
+                setRole(e.target.value === "employer" ? "employer" : "freelancer")
+              }
+              className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+            >
+              <option value="freelancer">فریلنسر (انجام پروژه)</option>
+              <option value="employer">کارفرما (ثبت پروژه)</option>
+            </select>
+          </div>
+
+          {error && (
+            <div className="p-3 rounded-[10px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-medium">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full h-11 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm hover:opacity-95 disabled:opacity-50"
+          >
+            {loading ? "در حال ثبت‌نام..." : "ثبت‌نام"}
+          </button>
+        </form>
+
+        <div className="text-xs text-[#64748B] text-center">
+          قبلاً ثبت‌نام کرده‌اید؟{" "}
+          <Link href="/auth/login" className="text-[#0F4C5C] font-medium">
+            ورود
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
