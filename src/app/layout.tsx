@@ -16,10 +16,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl">
-      <body className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      <body className="bg-[#F8FAFC] text-[#0F172A]">
         <HeaderNav />
 
-        <main className="flex-1">{children}</main>
+        <main>{children}</main>
 
         <footer className="bg-white border-t border-[#E2E8F0] mt-12">
           <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
