@@ -12,7 +12,7 @@
     {
       "binding": "d1",
       "database_name": "karazad-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "e4024bba-f092-4c54-aaa9-f49987ba008f",
       "migrations_dir": "drizzle/migrations"
     }
   ]
