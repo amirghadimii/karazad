@@ -1,56 +1,321 @@
 import Link from "next/link";
-import { ShieldCheck, Briefcase, Users, Award } from "lucide-react";
+import { desc, eq, isNull } from "drizzle-orm";
+import { getDb } from "@/db";
+import { categories, projects, users } from "@/db/schema";
+import {
+  Search,
+  Code2,
+  FileText,
+  Palette,
+  TrendingUp,
+  Briefcase,
+  Compass,
+  Mic,
+  Sparkles,
+  Star,
+  CheckCircle2,
+  ShieldCheck,
+  ArrowLeft,
+} from "lucide-react";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Code2,
+  FileText,
+  Palette,
+  TrendingUp,
+  Briefcase,
+  Compass,
+  Mic,
+  Sparkles,
+};
+
+export default async function HomePage() {
+  const db = await getDb();
+
+  const [allCategories, latestProjects, topFreelancers] = await Promise.all([
+    db.select().from(categories),
+    db
+      .select()
+      .from(projects)
+      .where(isNull(projects.deletedAt))
+      .orderBy(desc(projects.createdAt))
+      .limit(3),
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        title: users.title,
+        ratingAvg: users.ratingAvg,
+        completedProjects: users.completedProjects,
+      })
+      .from(users)
+      .where(eq(users.role, "freelancer"))
+      .orderBy(desc(users.ratingAvg))
+      .limit(4),
+  ]);
+
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-12">
-      <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-10 flex flex-col md:flex-row items-center justify-between gap-8 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
-        <div className="space-y-4 max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F59E0B]/15 text-[#B45309]">
-            کاملاً رایگان — بدون درصد معامله
-          </span>
-          <h1 className="text-2xl md:text-4xl font-extrabold text-[#0F172A] leading-tight">
-            کار را آزادانه انجام بده، بدون درصد و واسطه مالی
-          </h1>
-          <p className="text-[#64748B] text-base leading-7">
-            در کارآزاد، کارفرما و فریلنسر مستقیم با هم توافق می‌کنند. سامانه هیچ پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و بین خود طرفین انجام می‌شود.
-          </p>
-          <div className="flex flex-wrap gap-3 pt-2">
+    <div className="space-y-12 pb-12">
+      {/* 1. Hero + Single Search Box + Trust Row */}
+      <section className="bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#F59E0B]/15 text-[#B45309]">
+              کاملاً رایگان — بدون درصد معامله
+            </span>
+            <h1 className="text-3xl md:text-4xl font-extrabold text-[#0F172A] leading-tight">
+              کار را آزادانه انجام بده، بدون درصد و واسطه مالی
+            </h1>
+            <p className="text-[#64748B] text-base leading-7 max-w-xl">
+              کارفرما و فریلنسر مستقیم با هم توافق می‌کنند. کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و بین خود طرفین انجام می‌شود.
+            </p>
+
+            <form
+              action="/projects"
+              method="GET"
+              className="flex flex-col sm:flex-row gap-2 max-w-xl"
+            >
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-[#64748B] absolute right-3.5 top-3.5" />
+                <input
+                  type="text"
+                  name="q"
+                  placeholder="جست‌وجوی پروژه (مثلاً طراحی سایت، لوگو، سئو)..."
+                  className="w-full h-12 pr-10 pl-4 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-sm focus:outline-none focus:border-[#0F4C5C] focus:bg-white"
+                />
+              </div>
+              <button
+                type="submit"
+                className="h-12 px-6 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm hover:opacity-95 shrink-0"
+              >
+                جست‌وجو
+              </button>
+            </form>
+
+            {/* Trust Row */}
+            <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-[#64748B]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A]">
+                <ShieldCheck className="w-4 h-4 text-[#14B8A6]" />
+                مورد اعتماد کسب‌وکارهای ایرانی
+              </span>
+              <span>همکاری مستقیم بدون کمیسیون</span>
+              <span>تسویه شفاف بین طرفین</span>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex justify-center">
+            <svg
+              viewBox="0 0 400 280"
+              className="w-full max-w-md h-auto"
+              aria-hidden="true"
+            >
+              <rect x="20" y="20" width="360" height="240" rx="20" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="2" />
+              <rect x="48" y="52" width="180" height="20" rx="6" fill="#0F4C5C" opacity="0.15" />
+              <rect x="48" y="84" width="140" height="12" rx="4" fill="#64748B" opacity="0.2" />
+              <rect x="48" y="116" width="304" height="64" rx="12" fill="#FFFFFF" stroke="#E2E8F0" />
+              <circle cx="80" cy="148" r="16" fill="#14B8A6" opacity="0.2" />
+              <rect x="108" y="138" width="120" height="10" rx="4" fill="#0F4C5C" />
+              <rect x="108" y="154" width="80" height="8" rx="4" fill="#64748B" opacity="0.3" />
+              <rect x="48" y="196" width="110" height="36" rx="10" fill="#0F4C5C" />
+              <rect x="172" y="196" width="110" height="36" rx="10" fill="#14B8A6" opacity="0.2" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. 8 Categories Row */}
+      <section className="max-w-[1200px] mx-auto px-4 md:px-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-[#0F172A]">دسته‌بندی‌های تخصصی</h2>
+          <Link href="/categories" className="text-xs font-bold text-[#0F4C5C] inline-flex items-center gap-1">
+            مشاهده همه
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+          {allCategories.slice(0, 8).map((cat) => {
+            const Icon = ICON_MAP[cat.icon] || Briefcase;
+            return (
+              <Link
+                key={cat.id}
+                href={`/categories/${cat.slug}`}
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-4 flex flex-col items-center text-center gap-2.5 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.04)]"
+              >
+                <div className="w-10 h-10 rounded-full bg-[#0F4C5C]/10 text-[#0F4C5C] flex items-center justify-center">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <span className="text-xs font-bold text-[#0F172A] leading-5">
+                  {cat.name}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 3. Newest Projects (4-col: 3 compact cards + 1 CTA card) */}
+      <section className="max-w-[1200px] mx-auto px-4 md:px-6 space-y-4">
+        <h2 className="text-xl font-bold text-[#0F172A]">جدیدترین پروژه‌ها</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {latestProjects.map((proj) => (
             <Link
-              href="/projects/new"
-              className="h-11 px-6 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm inline-flex items-center justify-center hover:opacity-95"
+              key={proj.id}
+              href={`/projects/${proj.id}`}
+              className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-4 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+            >
+              <div className="space-y-2">
+                <div className="text-[11px] text-[#64748B]">جدید</div>
+                <h3 className="font-bold text-sm text-[#0F172A] line-clamp-1">
+                  {proj.title}
+                </h3>
+                <p className="text-xs text-[#64748B] line-clamp-2 leading-5">
+                  {proj.description}
+                </p>
+              </div>
+              <div className="pt-3 border-t border-[#E2E8F0] text-xs font-bold text-[#0F4C5C]">
+                {proj.budgetMin.toLocaleString("fa-IR")} تا{" "}
+                {proj.budgetMax.toLocaleString("fa-IR")} تومان
+              </div>
+            </Link>
+          ))}
+          <Link
+            href="/projects"
+            className="bg-[#0F4C5C] text-white rounded-[12px] p-5 flex flex-col justify-between gap-4 hover:opacity-95"
+          >
+            <div className="space-y-2">
+              <div className="text-xs text-white/80">بازار کار کارآزاد</div>
+              <div className="font-extrabold text-lg">مشاهده همه پروژه‌ها</div>
+              <p className="text-xs text-white/80 leading-6">
+                پروژه‌های باز را ببینید و بدون پرداخت کمیسیون پیشنهاد بفرستید.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-bold">
+              ورود به لیست پروژه‌ها
+              <ArrowLeft className="w-4 h-4" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      {/* 4. Top Freelancers */}
+      <section className="max-w-[1200px] mx-auto px-4 md:px-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold text-[#0F172A]">برترین فریلنسرها</h2>
+          <Link href="/freelancers" className="text-xs font-bold text-[#0F4C5C] inline-flex items-center gap-1">
+            همه فریلنسرها
+            <ArrowLeft className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {topFreelancers.map((fl) => (
+            <Link
+              key={fl.id}
+              href={`/freelancers/${fl.id}`}
+              className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-3 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                  {fl.name.slice(0, 1)}
+                </div>
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-[#0F172A] truncate">
+                    {fl.name}
+                  </div>
+                  <div className="text-xs text-[#64748B] truncate">
+                    {fl.title || "فریلنسر"}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E2E8F0]">
+                <span className="inline-flex items-center gap-1 font-bold text-[#B45309]">
+                  <Star className="w-3.5 h-3.5 fill-current text-[#F59E0B]" />
+                  {fl.ratingAvg.toLocaleString("fa-IR")}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[#64748B]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6]" />
+                  {fl.completedProjects.toLocaleString("fa-IR")} پروژه موفق
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. Employer Section */}
+      <section className="max-w-[1200px] mx-auto px-4 md:px-6">
+        <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div className="space-y-4">
+            <h2 className="text-2xl font-extrabold text-[#0F172A]">
+              کارفرما هستید؟ پروژه خود را رایگان ثبت کنید
+            </h2>
+            <p className="text-sm text-[#64748B] leading-7">
+              پروژه خود را منتشر کنید، پیشنهادهای متخصصان را مقایسه کنید و مستقیم با فریلنسر مورد نظر توافق کنید؛ بدون هیچ کارمزد پنهان.
+            </p>
+            <Link
+              href="/new-project"
+              className="inline-flex h-11 px-6 items-center justify-center rounded-[10px] bg-[#0F4C5C] text-white text-sm font-bold"
             >
               ثبت پروژه رایگان
             </Link>
+          </div>
+          <div className="flex justify-center">
+            <svg viewBox="0 0 320 180" className="w-full max-w-xs h-auto" aria-hidden="true">
+              <rect x="10" y="10" width="300" height="160" rx="16" fill="#F8FAFC" stroke="#E2E8F0" />
+              <rect x="36" y="40" width="160" height="14" rx="4" fill="#0F4C5C" />
+              <rect x="36" y="66" width="240" height="10" rx="4" fill="#64748B" opacity="0.25" />
+              <rect x="36" y="86" width="200" height="10" rx="4" fill="#64748B" opacity="0.25" />
+              <rect x="36" y="114" width="110" height="32" rx="8" fill="#14B8A6" />
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Freelancer Section */}
+      <section className="max-w-[1200px] mx-auto px-4 md:px-6">
+        <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div className="flex justify-center order-2 md:order-1">
+            <svg viewBox="0 0 320 180" className="w-full max-w-xs h-auto" aria-hidden="true">
+              <rect x="10" y="10" width="300" height="160" rx="16" fill="#F8FAFC" stroke="#E2E8F0" />
+              <circle cx="70" cy="68" r="24" fill="#14B8A6" opacity="0.2" />
+              <rect x="110" y="52" width="140" height="12" rx="4" fill="#0F4C5C" />
+              <rect x="110" y="74" width="100" height="10" rx="4" fill="#64748B" opacity="0.3" />
+              <rect x="36" y="116" width="248" height="28" rx="8" fill="#0F4C5C" opacity="0.1" />
+            </svg>
+          </div>
+          <div className="space-y-4 order-1 md:order-2">
+            <h2 className="text-2xl font-extrabold text-[#0F172A]">
+              فریلنسر هستید؟ درآمدتان کامل مال خودتان است
+            </h2>
+            <p className="text-sm text-[#64748B] leading-7">
+              در کارآزاد هیچ درصدی از دستمزد شما کسر نمی‌شود. با کارفرما مستقیم توافق کنید، کار را در میزکار تحویل دهید و امتیاز بگیرید.
+            </p>
             <Link
               href="/projects"
-              className="h-11 px-6 rounded-[10px] border border-[#E2E8F0] bg-white text-[#0F172A] font-medium text-sm inline-flex items-center justify-center hover:bg-[#F8FAFC]"
+              className="inline-flex h-11 px-6 items-center justify-center rounded-[10px] bg-[#14B8A6] text-white text-sm font-bold"
             >
-              مشاهده پروژه‌ها
+              مشاهده پروژه‌های باز
             </Link>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-4 w-full md:w-auto">
-          <div className="p-4 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-            <Briefcase className="w-5 h-5 text-[#0F4C5C]" />
-            <div className="font-bold text-sm">۲۰+ پروژه نمونه</div>
-            <div className="text-xs text-[#64748B]">در ۸ دسته‌بندی تخصصی</div>
+      </section>
+
+      {/* 7. CTA Banner */}
+      <section className="max-w-[1200px] mx-auto px-4 md:px-6">
+        <div className="bg-[#0F4C5C] text-white rounded-[12px] p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-extrabold">همین حالا همکاری را شروع کنید</h2>
+            <p className="text-sm text-white/80">
+              ساخت حساب کاربری و ثبت پروژه در کارآزاد کاملاً رایگان است.
+            </p>
           </div>
-          <div className="p-4 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-            <Users className="w-5 h-5 text-[#14B8A6]" />
-            <div className="font-bold text-sm">۱۵+ فریلنسر</div>
-            <div className="text-xs text-[#64748B]">آماده همکاری مستقیم</div>
-          </div>
-          <div className="p-4 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-            <ShieldCheck className="w-5 h-5 text-[#14B8A6]" />
-            <div className="font-bold text-sm">توافق شفاف</div>
-            <div className="text-xs text-[#64748B]">تسویه مستقیم بین طرفین</div>
-          </div>
-          <div className="p-4 rounded-[12px] bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-            <Award className="w-5 h-5 text-[#F59E0B]" />
-            <div className="font-bold text-sm">مسابقه و خدمات</div>
-            <div className="text-xs text-[#64748B]">۳ روش استخدام متنوع</div>
-          </div>
+          <Link
+            href="/auth/signup"
+            className="h-11 px-6 rounded-[10px] bg-[#14B8A6] text-white text-sm font-bold inline-flex items-center justify-center shrink-0"
+          >
+            شروع رایگان در کارآزاد
+          </Link>
         </div>
       </section>
     </div>
