@@ -28,6 +28,9 @@ export default function RootLayout({
               <p className="text-xs text-[#64748B] leading-6">
                 بازار کار آنلاین فریلنسری بدون درصد معامله. کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه است.
               </p>
+              <div className="text-xs text-[#64748B]" dir="ltr">
+                support@karazad.ir
+              </div>
             </div>
             <div className="space-y-2">
               <div className="font-bold text-[#0F172A]">خدمات و بخش‌ها</div>
@@ -52,15 +55,15 @@ export default function RootLayout({
             <div className="space-y-2">
               <div className="font-bold text-[#0F172A]">راهنما و قوانین</div>
               <ul className="space-y-1.5 text-xs text-[#64748B]">
-                <li><Link href="/help" className="hover:text-[#0F4C5C]">راهنما</Link></li>
+                <li><Link href="/help" className="hover:text-[#0F4C5C]">راهنما و پشتیبانی</Link></li>
                 <li><Link href="/terms" className="hover:text-[#0F4C5C]">قوانین و شرایط</Link></li>
                 <li><Link href="/privacy" className="hover:text-[#0F4C5C]">حریم خصوصی</Link></li>
-                <li><Link href="/about" className="hover:text-[#0F4C5C]">درباره ما</Link></li>
+                <li><Link href="/about" className="hover:text-[#0F4C5C]">درباره ما و تماس</Link></li>
               </ul>
             </div>
           </div>
           <div className="border-t border-[#E2E8F0] py-4 text-center text-xs text-[#64748B]">
-            کارآزاد — کار را آزادانه انجام بده، بدون درصد معامله.
+            © ۱۴۰۵ کارآزاد — تمامی حقوق محفوظ است. کار را آزادانه انجام بده، بدون درصد معامله.
           </div>
         </footer>
       </body>

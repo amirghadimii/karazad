@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
-import { categories, projects, services } from "@/db/schema";
-import { Briefcase, Clock, ArrowLeft } from "lucide-react";
+import { categories, projects, services, users } from "@/db/schema";
+import { Briefcase, Clock, ArrowLeft, User } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -60,8 +60,18 @@ export default async function CategoryLandingPage({
 
   const [catProjects, catServices] = await Promise.all([
     db
-      .select()
+      .select({
+        id: projects.id,
+        title: projects.title,
+        description: projects.description,
+        budgetMin: projects.budgetMin,
+        budgetMax: projects.budgetMax,
+        createdAt: projects.createdAt,
+        deadline: projects.deadline,
+        employerName: users.name,
+      })
       .from(projects)
+      .leftJoin(users, eq(projects.employerId, users.id))
       .where(
         and(
           eq(projects.categoryId, category.id),
@@ -71,8 +81,17 @@ export default async function CategoryLandingPage({
       )
       .orderBy(desc(projects.createdAt)),
     db
-      .select()
+      .select({
+        id: services.id,
+        title: services.title,
+        description: services.description,
+        price: services.price,
+        deliveryDays: services.deliveryDays,
+        createdAt: services.createdAt,
+        sellerName: users.name,
+      })
       .from(services)
+      .leftJoin(users, eq(services.freelancerId, users.id))
       .where(eq(services.categoryId, category.id))
       .orderBy(desc(services.createdAt)),
   ]);
@@ -97,7 +116,7 @@ export default async function CategoryLandingPage({
 
         <div className="flex flex-wrap gap-3 pt-1">
           <Link
-            href="/projects/new"
+            href="/new-project"
             className="h-10 px-5 rounded-[10px] bg-[#0F4C5C] text-white text-sm font-bold inline-flex items-center justify-center"
           >
             ثبت پروژه {category.name}
@@ -123,9 +142,10 @@ export default async function CategoryLandingPage({
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {catProjects.map((proj) => (
-              <div
+              <Link
                 key={proj.id}
-                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+                href={`/projects/${proj.id}`}
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-3 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="font-bold text-base text-[#0F172A]">
@@ -146,10 +166,11 @@ export default async function CategoryLandingPage({
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
-                    توافقی
+                    ثبت: {new Date(proj.createdAt).toLocaleDateString("fa-IR")} • کارفرما:{" "}
+                    {proj.employerName || "کارفرما"}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
@@ -162,17 +183,25 @@ export default async function CategoryLandingPage({
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {catServices.map((srv) => (
-              <div
+              <Link
                 key={srv.id}
-                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-2"
+                href={`/services/${srv.id}`}
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-2 hover:border-[#0F4C5C] transition-colors"
               >
                 <h3 className="font-bold text-sm text-[#0F172A]">{srv.title}</h3>
                 <p className="text-xs text-[#64748B]">{srv.description}</p>
-                <div className="text-xs font-bold text-[#14B8A6]">
-                  شروع از {srv.price.toLocaleString("fa-IR")} تومان — تحویل{" "}
-                  {srv.deliveryDays.toLocaleString("fa-IR")} روزه
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] text-xs">
+                  <span className="font-bold text-[#14B8A6]">
+                    شروع از {srv.price.toLocaleString("fa-IR")} تومان — تحویل{" "}
+                    {srv.deliveryDays.toLocaleString("fa-IR")} روزه
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#64748B]">
+                    <User className="w-3 h-3" />
+                    {srv.sellerName || "فریلنسر"} • ثبت:{" "}
+                    {new Date(srv.createdAt).toLocaleDateString("fa-IR")}
+                  </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>

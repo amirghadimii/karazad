@@ -132,15 +132,24 @@ export default async function HomePage() {
               className="w-full max-w-md h-auto"
               aria-hidden="true"
             >
-              <rect x="20" y="20" width="360" height="240" rx="20" fill="#F8FAFC" stroke="#E2E8F0" strokeWidth="2" />
-              <rect x="48" y="52" width="180" height="20" rx="6" fill="#0F4C5C" opacity="0.15" />
-              <rect x="48" y="84" width="140" height="12" rx="4" fill="#64748B" opacity="0.2" />
-              <rect x="48" y="116" width="304" height="64" rx="12" fill="#FFFFFF" stroke="#E2E8F0" />
-              <circle cx="80" cy="148" r="16" fill="#14B8A6" opacity="0.2" />
-              <rect x="108" y="138" width="120" height="10" rx="4" fill="#0F4C5C" />
-              <rect x="108" y="154" width="80" height="8" rx="4" fill="#64748B" opacity="0.3" />
-              <rect x="48" y="196" width="110" height="36" rx="10" fill="#0F4C5C" />
-              <rect x="172" y="196" width="110" height="36" rx="10" fill="#14B8A6" opacity="0.2" />
+              <defs>
+                <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#0F4C5C" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#14B8A6" stopOpacity="0.18" />
+                </linearGradient>
+              </defs>
+              <rect x="16" y="16" width="368" height="248" rx="24" fill="url(#heroBg)" stroke="#14B8A6" strokeOpacity="0.3" strokeWidth="2" />
+              <rect x="44" y="46" width="312" height="72" rx="14" fill="#FFFFFF" stroke="#E2E8F0" />
+              <circle cx="80" cy="82" r="18" fill="#0F4C5C" />
+              <text x="80" y="87" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="bold">ک</text>
+              <text x="200" y="76" textAnchor="middle" fill="#0F172A" fontSize="13" fontWeight="bold">توافق مستقیم کارفرما و فریلنسر</text>
+              <text x="200" y="96" textAnchor="middle" fill="#14B8A6" fontSize="11" fontWeight="bold">۰٪ کارمزد معامله • تسویه مستقیم</text>
+              <rect x="44" y="136" width="148" height="96" rx="14" fill="#0F4C5C" />
+              <text x="118" y="176" textAnchor="middle" fill="#FFFFFF" fontSize="13" fontWeight="bold">ثبت پروژه رایگان</text>
+              <text x="118" y="198" textAnchor="middle" fill="#14B8A6" fontSize="11">در ۸ دسته‌بندی</text>
+              <rect x="208" y="136" width="148" height="96" rx="14" fill="#FFFFFF" stroke="#14B8A6" strokeWidth="2" />
+              <text x="282" y="176" textAnchor="middle" fill="#0F4C5C" fontSize="13" fontWeight="bold">میزکار شفاف</text>
+              <text x="282" y="198" textAnchor="middle" fill="#64748B" fontSize="11">چت، تحویل و امتیاز</text>
             </svg>
           </div>
         </div>
@@ -289,11 +298,16 @@ export default async function HomePage() {
           </div>
           <div className="flex justify-center">
             <svg viewBox="0 0 320 180" className="w-full max-w-xs h-auto" aria-hidden="true">
-              <rect x="10" y="10" width="300" height="160" rx="16" fill="#F8FAFC" stroke="#E2E8F0" />
-              <rect x="36" y="40" width="160" height="14" rx="4" fill="#0F4C5C" />
-              <rect x="36" y="66" width="240" height="10" rx="4" fill="#64748B" opacity="0.25" />
-              <rect x="36" y="86" width="200" height="10" rx="4" fill="#64748B" opacity="0.25" />
-              <rect x="36" y="114" width="110" height="32" rx="8" fill="#14B8A6" />
+              <rect x="10" y="10" width="300" height="160" rx="16" fill="#0F4C5C" fillOpacity="0.06" stroke="#0F4C5C" strokeOpacity="0.2" />
+              <rect x="28" y="28" width="264" height="44" rx="10" fill="#FFFFFF" stroke="#E2E8F0" />
+              <circle cx="52" cy="50" r="12" fill="#14B8A6" />
+              <text x="165" y="54" textAnchor="middle" fill="#0F172A" fontSize="12" fontWeight="bold">پیشنهادهای متنوع متخصصان</text>
+              <rect x="28" y="84" width="126" height="64" rx="10" fill="#0F4C5C" />
+              <text x="91" y="114" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="bold">توافق مستقیم</text>
+              <text x="91" y="132" textAnchor="middle" fill="#14B8A6" fontSize="10">بدون کارمزد</text>
+              <rect x="166" y="84" width="126" height="64" rx="10" fill="#14B8A6" fillOpacity="0.15" stroke="#14B8A6" />
+              <text x="229" y="114" textAnchor="middle" fill="#0F4C5C" fontSize="11" fontWeight="bold">تحویل مرحله‌ای</text>
+              <text x="229" y="132" textAnchor="middle" fill="#0F4C5C" fontSize="10">در میزکار</text>
             </svg>
           </div>
         </div>
@@ -304,11 +318,13 @@ export default async function HomePage() {
         <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div className="flex justify-center order-2 md:order-1">
             <svg viewBox="0 0 320 180" className="w-full max-w-xs h-auto" aria-hidden="true">
-              <rect x="10" y="10" width="300" height="160" rx="16" fill="#F8FAFC" stroke="#E2E8F0" />
-              <circle cx="70" cy="68" r="24" fill="#14B8A6" opacity="0.2" />
-              <rect x="110" y="52" width="140" height="12" rx="4" fill="#0F4C5C" />
-              <rect x="110" y="74" width="100" height="10" rx="4" fill="#64748B" opacity="0.3" />
-              <rect x="36" y="116" width="248" height="28" rx="8" fill="#0F4C5C" opacity="0.1" />
+              <rect x="10" y="10" width="300" height="160" rx="16" fill="#14B8A6" fillOpacity="0.08" stroke="#14B8A6" strokeOpacity="0.3" />
+              <circle cx="70" cy="64" r="24" fill="#0F4C5C" />
+              <text x="70" y="69" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="bold">۱۰۰٪</text>
+              <text x="195" y="58" textAnchor="middle" fill="#0F172A" fontSize="13" fontWeight="bold">درآمد کامل مال شماست</text>
+              <text x="195" y="78" textAnchor="middle" fill="#64748B" fontSize="11">بدون کسر هیچ درصدی</text>
+              <rect x="32" y="108" width="256" height="42" rx="10" fill="#FFFFFF" stroke="#E2E8F0" />
+              <text x="160" y="133" textAnchor="middle" fill="#0F4C5C" fontSize="12" fontWeight="bold">پروژه، مسابقه و خدمات آماده</text>
             </svg>
           </div>
           <div className="space-y-4 order-1 md:order-2">
