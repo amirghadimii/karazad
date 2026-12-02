@@ -24,14 +24,14 @@ export async function POST() {
     const futureDate = new Date(Date.now() + 14 * 86400000).toISOString();
 
     const cats = [
-      { id: "cat-web", name: "برنامه‌نویسی وب", slug: "web-development", icon: "Code2", description: "طراحی سایت، فروشگاه اینترنتی و وب‌اپلیکیشن" },
-      { id: "cat-mobile", name: "برنامه‌نویسی موبایل", slug: "mobile-development", icon: "Smartphone", description: "ساخت اپلیکیشن اندروید و iOS" },
-      { id: "cat-graphic", name: "طراحی گرافیک و لوگو", slug: "graphic-design", icon: "Palette", description: "طراحی لوگو، هویت بصری، بنر و پوستر" },
-      { id: "cat-uiux", name: "طراحی UI/UX", slug: "ui-ux-design", icon: "Layout", description: "طراحی رابط کاربری و تجربه کاربری در فیگما" },
-      { id: "cat-content", name: "تولید محتوا و ترجمه", slug: "content-translation", icon: "FileText", description: "تولید محتوای سئو، ترجمه تخصصی و ویراستاری" },
-      { id: "cat-seo", name: "سئو و دیجیتال مارکتینگ", slug: "seo-marketing", icon: "TrendingUp", description: "بهینه‌سازی موتورهای جست‌وجو و تبلیغات آنلاین" },
-      { id: "cat-video", name: "ویدیو و موشن‌گرافیک", slug: "video-motion", icon: "Video", description: "تدوین ویدیو، موشن‌گرافیک و تیزر تبلیغاتی" },
-      { id: "cat-data", name: "تایپ و ورود داده", slug: "data-entry", icon: "Database", description: "تایپ، اکسل، ورود اطلاعات و دستیار مجازی" },
+      { id: "cat-dev", name: "توسعه نرم‌افزار و آی‌تی", slug: "dev-and-it", icon: "Code2", description: "طراحی سایت، اپلیکیشن موبایل، برنامه‌نویسی وب و پشتیبانی فنی" },
+      { id: "cat-content", name: "محتوا و ترجمه", slug: "content-and-translation", icon: "FileText", description: "تولید محتوای سئو، ترجمه تخصصی، تایپ و ویراستاری" },
+      { id: "cat-design", name: "طراحی و خلاقیت", slug: "design-and-creativity", icon: "Palette", description: "طراحی لوگو، هویت بصری، UI/UX، گرافیک و موشن‌گرافیک" },
+      { id: "cat-marketing", name: "بازاریابی و فروش", slug: "marketing-and-sales", icon: "TrendingUp", description: "سئو، دیجیتال مارکتینگ، تبلیغات آنلاین و مدیریت شبکه‌های اجتماعی" },
+      { id: "cat-business", name: "مالی و کسب‌وکار", slug: "business", icon: "Briefcase", description: "حسابداری، مشاوره کسب‌وکار، اکسل و امور اداری" },
+      { id: "cat-engineering", name: "مهندسی و معماری", slug: "engineering-and-architecture", icon: "Compass", description: "طراحی سه‌بعدی، اتوکد، نقشه‌کشی و پروژه‌های مهندسی" },
+      { id: "cat-audio", name: "صداگذاری و موسیقی", slug: "audio-and-music", icon: "Mic", description: "نریشن، پادکست، میکس و مسترینگ و آهنگسازی" },
+      { id: "cat-ai", name: "هوش مصنوعی", slug: "ai-services", icon: "Sparkles", description: "پرامپت‌نویسی، اتوماسیون هوشمند، چت‌بات و مدل‌های یادگیری ماشین" },
     ];
     await db.insert(categories).values(cats);
 
@@ -153,7 +153,7 @@ export async function POST() {
         id: `contest-${i + 1}`,
         employerId: "user-employer-1",
         title: `مسابقه طراحی شماره ${i + 1}`,
-        categoryId: "cat-graphic",
+        categoryId: "cat-design",
         description: "ارسال طرح پیشنهادی؛ جایزه توافقی خارج از سامانه به برنده پرداخت می‌شود.",
         prizeAmount: (i + 3) * 1000000,
         deadline: futureDate,
