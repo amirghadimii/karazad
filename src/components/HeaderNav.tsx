@@ -5,19 +5,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search } from "lucide-react";
 
-const NAV_LINKS = [
+const BASE_LINKS = [
   { href: "/categories", label: "دسته‌بندی‌ها" },
   { href: "/projects", label: "پروژه‌ها" },
   { href: "/freelancers", label: "فریلنسرها" },
   { href: "/contests", label: "مسابقات" },
   { href: "/services", label: "خدمات آماده" },
-  { href: "/admin", label: "پنل مدیر" },
 ];
 
-export default function HeaderNav() {
+export default function HeaderNav({ isAdmin = false }: { isAdmin?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isHome = pathname === "/";
+
+  const navLinks = isAdmin
+    ? [...BASE_LINKS, { href: "/admin", label: "پنل مدیر" }]
+    : BASE_LINKS;
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
@@ -40,7 +43,7 @@ export default function HeaderNav() {
         </div>
 
         <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-[#0F172A]">
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -78,7 +81,7 @@ export default function HeaderNav() {
 
       {open && (
         <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 py-3 space-y-2">
-          {NAV_LINKS.map((item) => (
+          {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}

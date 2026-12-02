@@ -3,12 +3,16 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [role, setRole] = useState<"freelancer" | "employer">("freelancer");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -16,6 +20,16 @@ export default function SignupPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
+    if (password !== confirmPassword) {
+      setError("رمز عبور و تکرار آن یکسان نیستند.");
+      return;
+    }
+    if (!acceptTerms) {
+      setError("لطفاً قوانین و حریم خصوصی کارآزاد را بپذیرید.");
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/auth/register", {
@@ -80,13 +94,38 @@ export default function SignupPage() {
             <label className="block text-sm font-medium text-[#0F172A]">
               رمز عبور (حداقل ۸ کاراکتر)
             </label>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={8}
+                dir="ltr"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-11 pl-10 pr-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
+              />
+              <button
+                type="button"
+                aria-label="نمایش رمز عبور"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute left-3 top-3 text-[#64748B]"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#0F172A]">
+              تکرار رمز عبور
+            </label>
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               required
               minLength={8}
               dir="ltr"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
               className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
             />
           </div>
@@ -106,6 +145,25 @@ export default function SignupPage() {
               <option value="employer">کارفرما (ثبت پروژه)</option>
             </select>
           </div>
+
+          <label className="flex items-start gap-2 text-xs text-[#64748B] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={acceptTerms}
+              onChange={(e) => setAcceptTerms(e.target.checked)}
+              className="mt-0.5 rounded border-[#E2E8F0]"
+            />
+            <span>
+              <Link href="/terms" className="text-[#0F4C5C] font-medium underline">
+                قوانین و شرایط
+              </Link>{" "}
+              و{" "}
+              <Link href="/privacy" className="text-[#0F4C5C] font-medium underline">
+                حریم خصوصی
+              </Link>{" "}
+              کارآزاد را می‌پذیرم.
+            </span>
+          </label>
 
           {error && (
             <div className="p-3 rounded-[10px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-medium">

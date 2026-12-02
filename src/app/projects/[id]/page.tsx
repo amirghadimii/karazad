@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { eq, count } from "drizzle-orm";
 import { getDb } from "@/db";
 import { projects, categories, proposals, users } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import ProposalForm from "@/components/ProposalForm";
 import { Briefcase, Calendar, Tag } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
@@ -16,7 +17,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const db = await getDb();
+  const [db, currentUser] = await Promise.all([getDb(), getCurrentUser()]);
   const [project] = await db
     .select()
     .from(projects)
@@ -36,7 +37,7 @@ export default async function ProjectDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const db = await getDb();
+  const [db, currentUser] = await Promise.all([getDb(), getCurrentUser()]);
 
   const [project] = await db
     .select()
@@ -142,7 +143,9 @@ export default async function ProjectDetailPage({
         )}
       </div>
 
-      {project.status === "open" && <ProposalForm projectId={project.id} />}
+      {project.status === "open" && (
+        <ProposalForm projectId={project.id} isLoggedIn={Boolean(currentUser)} />
+      )}
     </div>
   );
 }

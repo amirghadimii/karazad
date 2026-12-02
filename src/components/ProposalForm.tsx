@@ -1,13 +1,47 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
-export default function ProposalForm({ projectId }: { projectId: string }) {
+export default function ProposalForm({
+  projectId,
+  isLoggedIn = true,
+}: {
+  projectId: string;
+  isLoggedIn?: boolean;
+}) {
   const [amount, setAmount] = useState("");
   const [durationDays, setDurationDays] = useState("");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [loading, setLoading] = useState(false);
+
+  if (!isLoggedIn) {
+    return (
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-3 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
+        <h2 className="text-lg font-bold text-[#0F172A]">ارسال پیشنهاد برای این پروژه</h2>
+        <div className="p-4 rounded-[10px] bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-sm text-[#0F172A] space-y-3">
+          <p className="font-medium">
+            نیاز به ورود: برای ارسال پیشنهاد روی این پروژه باید ابتدا وارد حساب کارآزاد خود شوید.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/auth/login"
+              className="h-10 px-5 rounded-[10px] bg-[#0F4C5C] text-white text-xs font-bold inline-flex items-center justify-center"
+            >
+              ورود به حساب
+            </Link>
+            <Link
+              href="/auth/signup"
+              className="h-10 px-5 rounded-[10px] border border-[#E2E8F0] bg-white text-xs font-medium inline-flex items-center justify-center"
+            >
+              ثبت‌نام رایگان
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

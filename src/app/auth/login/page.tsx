@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [forgotSent, setForgotSent] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -48,7 +51,7 @@ export default function LoginPage() {
         <div className="space-y-1">
           <h1 className="text-xl font-bold text-[#0F172A]">ورود به کارآزاد</h1>
           <p className="text-sm text-[#64748B]">
-            برای مدیریت پروژه‌ها یا ورود به پنل مدیر وارد شوید.
+            برای مدیریت پروژه‌ها، پیشنهادها و میزکار وارد حساب کارآزاد خود شوید.
           </p>
         </div>
 
@@ -69,18 +72,43 @@ export default function LoginPage() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-[#0F172A]">
-              رمز عبور
-            </label>
-            <input
-              type="password"
-              required
-              dir="ltr"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
-            />
+            <div className="flex items-center justify-between">
+              <label className="block text-sm font-medium text-[#0F172A]">
+                رمز عبور
+              </label>
+              <button
+                type="button"
+                onClick={() => setForgotSent(true)}
+                className="text-xs text-[#0F4C5C] hover:underline"
+              >
+                فراموشی رمز عبور
+              </button>
+            </div>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                dir="ltr"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-11 pl-10 pr-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
+              />
+              <button
+                type="button"
+                aria-label="نمایش رمز عبور"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute left-3 top-3 text-[#64748B]"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
+
+          {forgotSent && (
+            <div className="p-3 rounded-[10px] bg-[#14B8A6]/10 text-[#0F4C5C] text-xs font-medium">
+              در صورت ثبت بودن ایمیل، لینک بازیابی رمز عبور ارسال می‌شود.
+            </div>
+          )}
 
           {error && (
             <div className="p-3 rounded-[10px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-medium">

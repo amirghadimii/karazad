@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Link from "next/link";
 import HeaderNav from "@/components/HeaderNav";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "کارآزاد | بازار کار آنلاین فریلنسری بدون درصد معامله",
@@ -9,17 +10,18 @@ export const metadata: Metadata = {
     "کارآزاد پلتفرم آزاد فریلنسری ایرانی است. کارفرما و فریلنسر مستقیم با هم کار می‌کنند؛ بدون درصد معامله و بدون واسطه‌گری مالی.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getCurrentUser();
   return (
     <html lang="fa" dir="rtl">
-      <body className="bg-[#F8FAFC] text-[#0F172A]">
-        <HeaderNav />
+      <body className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+        <HeaderNav isAdmin={user?.role === "admin"} />
 
-        <main>{children}</main>
+        <main className="flex-1">{children}</main>
 
         <footer className="bg-white border-t border-[#E2E8F0] mt-12">
           <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
