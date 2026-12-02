@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { services, users, categories } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import ServiceOrderButton from "@/components/ServiceOrderButton";
 import { Package, User, Tag } from "lucide-react";
 
@@ -19,7 +20,7 @@ export default async function ServiceDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const db = await getDb();
+  const [db, currentUser] = await Promise.all([getDb(), getCurrentUser()]);
   const [row] = await db
     .select({
       id: services.id,
@@ -83,7 +84,7 @@ export default async function ServiceDetailPage({
             زمان تحویل: {row.deliveryDays.toLocaleString("fa-IR")} روز
           </div>
         </div>
-        <ServiceOrderButton serviceId={row.id} />
+        <ServiceOrderButton serviceId={row.id} isLoggedIn={Boolean(currentUser)} />
       </div>
     </div>
   );

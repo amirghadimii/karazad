@@ -101,8 +101,10 @@ export default async function FreelancerDetailPage({
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#64748B]">متولد / عضویت</span>
-              <span className="text-[#0F172A] font-medium">عضو کارآزاد از ۱۴۰۵</span>
+              <span className="text-[#64748B]">عضویت</span>
+              <span className="text-[#0F172A] font-medium">
+                {new Date(freelancer.createdAt).toLocaleDateString("fa-IR")}
+              </span>
             </div>
             {freelancer.city && (
               <div className="flex items-center justify-between">
