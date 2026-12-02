@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { services, users, categories } from "@/db/schema";
-import { Package, User, Tag } from "lucide-react";
+import { Package, User, Tag, Search } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -13,8 +13,30 @@ export const metadata: Metadata = {
     "سفارش مستقیم خدمات آماده فریلنسری بدون نیاز به ارسال پیشنهاد و بدون درصد معامله.",
 };
 
-export default async function ServicesPage() {
+export default async function ServicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; category?: string; sort?: string }>;
+}) {
+  const sp = await searchParams;
+  const q = sp.q?.trim() || "";
+  const categorySlug = sp.category?.trim() || "";
+  const sort = sp.sort || "newest";
+
   const db = await getDb();
+  const allCategories = await db.select().from(categories);
+  const selectedCat = allCategories.find((c) => c.slug === categorySlug);
+
+  const conditions = [];
+  if (q) {
+    conditions.push(
+      or(like(services.title, `%${q}%`), like(services.description, `%${q}%`))!
+    );
+  }
+  if (selectedCat) {
+    conditions.push(eq(services.categoryId, selectedCat.id));
+  }
+
   const list = await db
     .select({
       id: services.id,
@@ -29,7 +51,14 @@ export default async function ServicesPage() {
     .from(services)
     .leftJoin(users, eq(services.freelancerId, users.id))
     .leftJoin(categories, eq(services.categoryId, categories.id))
-    .orderBy(desc(services.createdAt));
+    .where(conditions.length > 0 ? and(...conditions) : undefined)
+    .orderBy(
+      sort === "price_asc"
+        ? services.price
+        : sort === "price_desc"
+        ? desc(services.price)
+        : desc(services.createdAt)
+    );
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-6">
@@ -42,12 +71,56 @@ export default async function ServicesPage() {
         </p>
       </div>
 
+      <form
+        method="GET"
+        action="/services"
+        className="bg-white border border-[#E2E8F0] rounded-[12px] p-4 grid grid-cols-1 md:grid-cols-4 gap-3"
+      >
+        <div className="relative">
+          <Search className="w-4 h-4 text-[#64748B] absolute right-3 top-3.5" />
+          <input
+            type="text"
+            name="q"
+            defaultValue={q}
+            placeholder="جست‌وجو در خدمات..."
+            className="w-full h-11 pr-9 pl-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
+          />
+        </div>
+        <select
+          name="category"
+          defaultValue={categorySlug}
+          className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+        >
+          <option value="">همه دسته‌ها</option>
+          {allCategories.map((c) => (
+            <option key={c.id} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+        <select
+          name="sort"
+          defaultValue={sort}
+          className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+        >
+          <option value="newest">جدیدترین</option>
+          <option value="price_asc">ارزان‌ترین</option>
+          <option value="price_desc">گران‌ترین</option>
+        </select>
+        <button
+          type="submit"
+          className="h-11 px-5 rounded-[10px] bg-[#0F4C5C] text-white text-sm font-bold hover:opacity-95"
+        >
+          اعمال فیلتر
+        </button>
+      </form>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {list.map((s) => (
           <Link
             key={s.id}
             href={`/services/${s.id}`}
-            className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-4 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+            className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-4 h-full hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
           >
             <div className="space-y-3">
               <div className="h-28 rounded-[10px] bg-gradient-to-l from-[#0F4C5C]/10 to-[#14B8A6]/15 flex items-center justify-center">
@@ -68,11 +141,10 @@ export default async function ServicesPage() {
             </div>
             <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-bold text-[#14B8A6]">
               <span>
-                قیمت توافقی: {s.price.toLocaleString("fa-IR")} تومان — تحویل{" "}
-                {s.deliveryDays.toLocaleString("fa-IR")} روزه
+                قیمت: {s.price.toLocaleString("fa-IR")} تومان (توافقی)
               </span>
               <span className="text-[11px] font-normal text-[#64748B]">
-                ثبت: {new Date(s.createdAt).toLocaleDateString("fa-IR")}
+                تحویل {s.deliveryDays.toLocaleString("fa-IR")} روزه
               </span>
             </div>
           </Link>

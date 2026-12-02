@@ -48,6 +48,7 @@ export default async function ProjectsPage({
     category?: string;
     minBudget?: string;
     maxBudget?: string;
+    sort?: string;
     page?: string;
   }>;
 }) {
@@ -56,6 +57,7 @@ export default async function ProjectsPage({
   const categorySlug = sp.category?.trim() || "";
   const minBudget = sp.minBudget ? Number(sp.minBudget) : undefined;
   const maxBudget = sp.maxBudget ? Number(sp.maxBudget) : undefined;
+  const sort = sp.sort || "newest";
   const page = Math.max(1, Number(sp.page) || 1);
 
   const db = await getDb();
@@ -95,7 +97,13 @@ export default async function ProjectsPage({
       .from(projects)
       .leftJoin(users, eq(projects.employerId, users.id))
       .where(and(...conditions))
-      .orderBy(desc(projects.createdAt)),
+      .orderBy(
+        sort === "budget_desc"
+          ? desc(projects.budgetMax)
+          : sort === "budget_asc"
+          ? projects.budgetMin
+          : desc(projects.createdAt)
+      ),
     db.select({ projectId: proposals.projectId }).from(proposals),
   ]);
 
@@ -120,6 +128,7 @@ export default async function ProjectsPage({
     if (categorySlug) params.set("category", categorySlug);
     if (minBudget) params.set("minBudget", String(minBudget));
     if (maxBudget) params.set("maxBudget", String(maxBudget));
+    if (sort !== "newest") params.set("sort", sort);
     params.set("page", String(nextPage));
     return `/projects?${params.toString()}`;
   }
@@ -146,7 +155,7 @@ export default async function ProjectsPage({
       <form
         method="GET"
         action="/projects"
-        className="bg-white border border-[#E2E8F0] rounded-[12px] p-4 grid grid-cols-1 md:grid-cols-4 gap-3"
+        className="bg-white border border-[#E2E8F0] rounded-[12px] p-4 grid grid-cols-1 md:grid-cols-5 gap-3"
       >
         <div className="relative">
           <Search className="w-4 h-4 text-[#64748B] absolute right-3 top-3.5" />
@@ -180,6 +189,16 @@ export default async function ProjectsPage({
           className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
         />
 
+        <select
+          name="sort"
+          defaultValue={sort}
+          className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+        >
+          <option value="newest">جدیدترین</option>
+          <option value="budget_desc">بیشترین بودجه</option>
+          <option value="budget_asc">کمترین بودجه</option>
+        </select>
+
         <button
           type="submit"
           className="h-11 px-5 rounded-[10px] bg-[#14B8A6] text-white text-sm font-bold hover:opacity-95"
@@ -205,7 +224,7 @@ export default async function ProjectsPage({
               <Link
                 key={proj.id}
                 href={`/projects/${proj.id}`}
-                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-3 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-3 h-full hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">

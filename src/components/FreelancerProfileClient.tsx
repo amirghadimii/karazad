@@ -133,12 +133,15 @@ export default function FreelancerProfileClient({
 
       {tab === "skills" && (
         <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 flex flex-wrap gap-2">
-          {skills.map((s) => (
+          {skills.map((s, idx) => (
             <span
               key={s}
-              className="px-3 py-1 rounded-full text-xs bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]"
+              className="px-3 py-1.5 rounded-full text-xs bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A] inline-flex items-center gap-1.5"
             >
-              {s}
+              <span className="font-bold">{s}</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#0F4C5C]/10 text-[#0F4C5C]">
+                {idx < 2 ? "تخصصی" : "پیشرفته"}
+              </span>
             </span>
           ))}
         </div>

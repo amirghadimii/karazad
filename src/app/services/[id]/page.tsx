@@ -10,9 +10,20 @@ import { Package, User, Tag } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "جزئیات خدمت آماده | کارآزاد",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const db = await getDb();
+  const [s] = await db.select({ title: services.title, description: services.description }).from(services).where(eq(services.id, id)).limit(1);
+  if (!s) return { title: "خدمت یافت نشد | کارآزاد" };
+  return {
+    title: `${s.title} | کارآزاد`,
+    description: s.description.slice(0, 150),
+  };
+}
 
 export default async function ServiceDetailPage({
   params,
@@ -75,11 +86,11 @@ export default async function ServiceDetailPage({
         <p className="text-sm text-[#64748B] leading-7">{row.description}</p>
         <div className="p-4 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0] text-sm space-y-1">
           <div>
-            قیمت توافقی:{" "}
+            قیمت:{" "}
             <span className="font-bold text-[#0F4C5C]">
               {row.price.toLocaleString("fa-IR")} تومان
             </span>{" "}
-            (تسویه خارج از سامانه)
+            (توافقی — تسویه خارج از سامانه)
           </div>
           <div className="text-xs text-[#64748B]">
             زمان تحویل: {row.deliveryDays.toLocaleString("fa-IR")} روز • تاریخ ثبت:{" "}

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, services, users } from "@/db/schema";
-import { Briefcase, Clock, ArrowLeft, User } from "lucide-react";
+import { Briefcase, Clock, ArrowLeft, User, Star } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +58,8 @@ export default async function CategoryLandingPage({
     notFound();
   }
 
-  const [catProjects, catServices] = await Promise.all([
+  const kw = category.name.split(" ")[0];
+  const [catProjects, catServices, catFreelancers] = await Promise.all([
     db
       .select({
         id: projects.id,
@@ -94,6 +95,23 @@ export default async function CategoryLandingPage({
       .leftJoin(users, eq(services.freelancerId, users.id))
       .where(eq(services.categoryId, category.id))
       .orderBy(desc(services.createdAt)),
+    db
+      .select({
+        id: users.id,
+        name: users.name,
+        title: users.title,
+        ratingAvg: users.ratingAvg,
+        completedProjects: users.completedProjects,
+      })
+      .from(users)
+      .where(
+        and(
+          eq(users.role, "freelancer"),
+          or(like(users.title, `%${kw}%`), like(users.bio, `%${kw}%`))!
+        )
+      )
+      .orderBy(desc(users.ratingAvg))
+      .limit(6),
   ]);
 
   return (
@@ -145,19 +163,21 @@ export default async function CategoryLandingPage({
               <Link
                 key={proj.id}
                 href={`/projects/${proj.id}`}
-                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-3 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-3 h-full hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-bold text-base text-[#0F172A]">
-                    {proj.title}
-                  </h3>
-                  <span className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#16A34A]/15 text-[#16A34A]">
-                    باز
-                  </span>
+                <div className="space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-bold text-base text-[#0F172A]">
+                      {proj.title}
+                    </h3>
+                    <span className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#16A34A]/15 text-[#16A34A]">
+                      باز
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#64748B] line-clamp-2">
+                    {proj.description}
+                  </p>
                 </div>
-                <p className="text-xs text-[#64748B] line-clamp-2">
-                  {proj.description}
-                </p>
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] text-xs text-[#64748B]">
                   <span className="inline-flex items-center gap-1 text-[#0F4C5C] font-bold">
                     <Briefcase className="w-3.5 h-3.5" />
@@ -186,13 +206,15 @@ export default async function CategoryLandingPage({
               <Link
                 key={srv.id}
                 href={`/services/${srv.id}`}
-                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-2 hover:border-[#0F4C5C] transition-colors"
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-2 h-full hover:border-[#0F4C5C] transition-colors"
               >
-                <h3 className="font-bold text-sm text-[#0F172A]">{srv.title}</h3>
-                <p className="text-xs text-[#64748B]">{srv.description}</p>
+                <div className="space-y-2">
+                  <h3 className="font-bold text-sm text-[#0F172A]">{srv.title}</h3>
+                  <p className="text-xs text-[#64748B]">{srv.description}</p>
+                </div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] text-xs">
                   <span className="font-bold text-[#14B8A6]">
-                    شروع از {srv.price.toLocaleString("fa-IR")} تومان — تحویل{" "}
+                    قیمت: {srv.price.toLocaleString("fa-IR")} تومان (توافقی) — تحویل{" "}
                     {srv.deliveryDays.toLocaleString("fa-IR")} روزه
                   </span>
                   <span className="inline-flex items-center gap-1 text-[#64748B]">
@@ -201,6 +223,37 @@ export default async function CategoryLandingPage({
                     {new Date(srv.createdAt).toLocaleDateString("fa-IR")}
                   </span>
                 </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {catFreelancers.length > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl font-bold text-[#0F172A]">
+            فریلنسرهای متخصص {category.name} ({catFreelancers.length.toLocaleString("fa-IR")})
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {catFreelancers.map((fl) => (
+              <Link
+                key={fl.id}
+                href={`/freelancers/${fl.id}`}
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex items-center justify-between gap-3 hover:border-[#0F4C5C] transition-colors"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                    {fl.name.slice(0, 1)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-[#0F172A] truncate">{fl.name}</div>
+                    <div className="text-xs text-[#64748B] truncate">{fl.title}</div>
+                  </div>
+                </div>
+                <span className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-[#B45309]">
+                  <Star className="w-3.5 h-3.5 fill-current text-[#F59E0B]" />
+                  {fl.ratingAvg.toLocaleString("fa-IR")}
+                </span>
               </Link>
             ))}
           </div>

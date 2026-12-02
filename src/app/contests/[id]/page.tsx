@@ -10,9 +10,20 @@ import { Award, Calendar, Clock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "جزئیات مسابقه | کارآزاد",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const db = await getDb();
+  const [c] = await db.select({ title: contests.title, description: contests.description }).from(contests).where(eq(contests.id, id)).limit(1);
+  if (!c) return { title: "مسابقه یافت نشد | کارآزاد" };
+  return {
+    title: `${c.title} | کارآزاد`,
+    description: c.description.slice(0, 150),
+  };
+}
 
 export default async function ContestDetailPage({
   params,

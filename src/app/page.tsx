@@ -2,8 +2,8 @@ import Link from "next/link";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, users, proposals } from "@/db/schema";
+import HeroSearchForm from "@/components/HeroSearchForm";
 import {
-  Search,
   Code2,
   FileText,
   Palette,
@@ -58,7 +58,9 @@ export default async function HomePage() {
           id: users.id,
           name: users.name,
           title: users.title,
+          skills: users.skills,
           ratingAvg: users.ratingAvg,
+          ratingCount: users.ratingCount,
           completedProjects: users.completedProjects,
         })
         .from(users)
@@ -93,27 +95,7 @@ export default async function HomePage() {
               کارفرما و فریلنسر مستقیم با هم توافق می‌کنند. کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و بین خود طرفین انجام می‌شود.
             </p>
 
-            <form
-              action="/projects"
-              method="GET"
-              className="flex flex-col sm:flex-row gap-2 max-w-xl"
-            >
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#64748B] absolute right-3.5 top-3.5" />
-                <input
-                  type="text"
-                  name="q"
-                  placeholder="جست‌وجوی پروژه (مثلاً طراحی سایت، لوگو، سئو)..."
-                  className="w-full h-12 pr-10 pl-4 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-sm focus:outline-none focus:border-[#0F4C5C] focus:bg-white"
-                />
-              </div>
-              <button
-                type="submit"
-                className="h-12 px-6 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm hover:opacity-95 shrink-0"
-              >
-                جست‌وجو
-              </button>
-            </form>
+            <HeroSearchForm />
 
             {/* Trust Row */}
             <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-[#64748B]">
@@ -245,37 +227,57 @@ export default async function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {topFreelancers.map((fl) => (
-            <Link
-              key={fl.id}
-              href={`/freelancers/${fl.id}`}
-              className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-3 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                  {fl.name.slice(0, 1)}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-bold text-sm text-[#0F172A] truncate">
-                    {fl.name}
+          {topFreelancers.map((fl) => {
+            let flSkills: string[] = [];
+            try {
+              flSkills = JSON.parse(fl.skills || "[]");
+            } catch {
+              flSkills = [];
+            }
+            return (
+              <Link
+                key={fl.id}
+                href={`/freelancers/${fl.id}`}
+                className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-3 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                      {fl.name.slice(0, 1)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-[#0F172A] truncate">
+                        {fl.name}
+                      </div>
+                      <div className="text-xs text-[#64748B] truncate">
+                        {fl.title || "فریلنسر"}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-xs text-[#64748B] truncate">
-                    {fl.title || "فریلنسر"}
+                  <div className="flex flex-wrap gap-1">
+                    {flSkills.slice(0, 3).map((s) => (
+                      <span
+                        key={s}
+                        className="px-2 py-0.5 rounded text-[11px] bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]"
+                      >
+                        {s}
+                      </span>
+                    ))}
                   </div>
                 </div>
-              </div>
-              <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E2E8F0]">
-                <span className="inline-flex items-center gap-1 font-bold text-[#B45309]">
-                  <Star className="w-3.5 h-3.5 fill-current text-[#F59E0B]" />
-                  {fl.ratingAvg.toLocaleString("fa-IR")}
-                </span>
-                <span className="inline-flex items-center gap-1 text-[#64748B]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6]" />
-                  {fl.completedProjects.toLocaleString("fa-IR")} پروژه موفق
-                </span>
-              </div>
-            </Link>
-          ))}
+                <div className="flex items-center justify-between text-xs pt-2 border-t border-[#E2E8F0]">
+                  <span className="inline-flex items-center gap-1 font-bold text-[#B45309]">
+                    <Star className="w-3.5 h-3.5 fill-current text-[#F59E0B]" />
+                    {fl.ratingAvg.toLocaleString("fa-IR")} ({fl.ratingCount.toLocaleString("fa-IR")} نظر)
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[#64748B]">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6]" />
+                    {fl.completedProjects.toLocaleString("fa-IR")} پروژه
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, isNull, like, or, gte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { users } from "@/db/schema";
-import { Star, MapPin, CheckCircle2, Search } from "lucide-react";
+import { users, categories } from "@/db/schema";
+import { Star, MapPin, CheckCircle2, Search, ChevronRight, ChevronLeft } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -13,17 +13,24 @@ export const metadata: Metadata = {
     "مشاهده پروفایل، امتیاز و نمونه‌کارهای فریلنسرهای کارآزاد؛ همکاری مستقیم بدون درصد معامله.",
 };
 
+const PAGE_SIZE = 9;
+
 export default async function FreelancersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; minRating?: string; sort?: string }>;
+  searchParams: Promise<{ q?: string; minRating?: string; category?: string; sort?: string; page?: string }>;
 }) {
   const sp = await searchParams;
   const q = sp.q?.trim() || "";
   const minRating = sp.minRating ? Number(sp.minRating) : undefined;
+  const categorySlug = sp.category?.trim() || "";
   const sort = sp.sort || "rating";
+  const page = Math.max(1, Number(sp.page) || 1);
 
   const db = await getDb();
+  const allCategories = await db.select().from(categories);
+  const selectedCat = allCategories.find((c) => c.slug === categorySlug);
+
   const conditions = [
     eq(users.role, "freelancer"),
     eq(users.isBlocked, 0),
@@ -39,11 +46,17 @@ export default async function FreelancersPage({
       )!
     );
   }
+  if (selectedCat) {
+    const keyword = selectedCat.name.split(" ")[0];
+    conditions.push(
+      or(like(users.title, `%${keyword}%`), like(users.bio, `%${keyword}%`))!
+    );
+  }
   if (minRating && !Number.isNaN(minRating)) {
     conditions.push(gte(users.ratingAvg, minRating));
   }
 
-  const list = await db
+  const allList = await db
     .select({
       id: users.id,
       name: users.name,
@@ -64,6 +77,21 @@ export default async function FreelancersPage({
       desc(users.completedProjects)
     );
 
+  const totalCount = allList.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const items = allList.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  function buildUrl(nextPage: number) {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (minRating) params.set("minRating", String(minRating));
+    if (categorySlug) params.set("category", categorySlug);
+    if (sort !== "rating") params.set("sort", sort);
+    params.set("page", String(nextPage));
+    return `/freelancers?${params.toString()}`;
+  }
+
   return (
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-6">
       <div className="space-y-1">
@@ -71,14 +99,14 @@ export default async function FreelancersPage({
           فریلنسرهای کارآزاد
         </h1>
         <p className="text-sm text-[#64748B]">
-          {list.length.toLocaleString("fa-IR")} فریلنسر فعال — دعوت مستقیم بدون درصد معامله
+          {totalCount.toLocaleString("fa-IR")} فریلنسر فعال — دعوت مستقیم بدون درصد معامله
         </p>
       </div>
 
       <form
         method="GET"
         action="/freelancers"
-        className="bg-white border border-[#E2E8F0] rounded-[12px] p-4 grid grid-cols-1 md:grid-cols-4 gap-3"
+        className="bg-white border border-[#E2E8F0] rounded-[12px] p-4 grid grid-cols-1 md:grid-cols-5 gap-3"
       >
         <div className="relative">
           <Search className="w-4 h-4 text-[#64748B] absolute right-3 top-3.5" />
@@ -90,6 +118,19 @@ export default async function FreelancersPage({
             className="w-full h-11 pr-9 pl-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
           />
         </div>
+
+        <select
+          name="category"
+          defaultValue={categorySlug}
+          className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+        >
+          <option value="">همه دسته‌ها</option>
+          {allCategories.map((c) => (
+            <option key={c.id} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
 
         <select
           name="minRating"
@@ -119,7 +160,7 @@ export default async function FreelancersPage({
       </form>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {list.map((fl) => {
+        {items.map((fl) => {
           let skills: string[] = [];
           try {
             skills = JSON.parse(fl.skills || "[]");
@@ -129,7 +170,7 @@ export default async function FreelancersPage({
           return (
             <div
               key={fl.id}
-              className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+              className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-4 h-full shadow-[0_1px_3px_rgba(15,23,42,.08)]"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
@@ -142,13 +183,13 @@ export default async function FreelancersPage({
                       <p className="text-xs text-[#64748B] truncate">{fl.title || "فریلنسر"}</p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#B45309] text-xs font-bold">
+                  <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#B45309] text-xs font-bold">
                     <Star className="w-3.5 h-3.5 fill-current" />
-                    {fl.ratingAvg.toLocaleString("fa-IR")}
+                    {fl.ratingAvg.toLocaleString("fa-IR")} ({fl.ratingCount.toLocaleString("fa-IR")} نظر)
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs text-[#64748B]">
+                <div className="flex flex-wrap items-center gap-3 text-xs text-[#64748B]">
                   {fl.city && (
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5" />
@@ -163,7 +204,7 @@ export default async function FreelancersPage({
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {skills.slice(0, 5).map((s) => (
+                  {skills.slice(0, 3).map((s) => (
                     <span
                       key={s}
                       className="px-2 py-0.5 rounded-md text-xs bg-[#F8FAFC] border border-[#E2E8F0] text-[#0F172A]"
@@ -184,6 +225,33 @@ export default async function FreelancersPage({
           );
         })}
       </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-2 pt-4">
+          {currentPage > 1 && (
+            <Link
+              href={buildUrl(currentPage - 1)}
+              className="h-9 px-3 rounded-[8px] border border-[#E2E8F0] bg-white text-xs font-medium inline-flex items-center gap-1"
+            >
+              <ChevronRight className="w-4 h-4" />
+              قبلی
+            </Link>
+          )}
+          <span className="text-xs text-[#64748B] px-3">
+            صفحه {currentPage.toLocaleString("fa-IR")} از{" "}
+            {totalPages.toLocaleString("fa-IR")}
+          </span>
+          {currentPage < totalPages && (
+            <Link
+              href={buildUrl(currentPage + 1)}
+              className="h-9 px-3 rounded-[8px] border border-[#E2E8F0] bg-white text-xs font-medium inline-flex items-center gap-1"
+            >
+              بعدی
+              <ChevronLeft className="w-4 h-4" />
+            </Link>
+          )}
+        </div>
+      )}
     </div>
   );
 }
