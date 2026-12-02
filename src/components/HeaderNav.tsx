@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search } from "lucide-react";
+import KarAzadLogo from "@/components/KarAzadLogo";
 
 const BASE_LINKS = [
   { href: "/categories", label: "دسته‌بندی‌ها" },
@@ -13,14 +14,22 @@ const BASE_LINKS = [
   { href: "/services", label: "خدمات آماده" },
 ];
 
-export default function HeaderNav({ isAdmin = false }: { isAdmin?: boolean }) {
+export default function HeaderNav({
+  isAdmin = false,
+  isLoggedIn = false,
+}: {
+  isAdmin?: boolean;
+  isLoggedIn?: boolean;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const isHome = pathname === "/";
 
-  const navLinks = isAdmin
-    ? [...BASE_LINKS, { href: "/admin", label: "پنل مدیر" }]
-    : BASE_LINKS;
+  const navLinks = [
+    ...BASE_LINKS,
+    ...(isLoggedIn ? [{ href: "/messages", label: "پیام‌ها" }] : []),
+    ...(isAdmin ? [{ href: "/admin", label: "پنل مدیر" }] : []),
+  ];
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
@@ -34,11 +43,8 @@ export default function HeaderNav({ isAdmin = false }: { isAdmin?: boolean }) {
           >
             {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-extrabold text-xl text-[#0F4C5C]"
-          >
-            <span>کارآزاد</span>
+          <Link href="/" className="flex items-center">
+            <KarAzadLogo size={32} />
           </Link>
         </div>
 

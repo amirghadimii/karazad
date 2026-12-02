@@ -19,7 +19,7 @@ export default async function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <body className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
-        <HeaderNav isAdmin={user?.role === "admin"} />
+        <HeaderNav isAdmin={user?.role === "admin"} isLoggedIn={Boolean(user)} />
 
         <main className="flex-1">{children}</main>
 
