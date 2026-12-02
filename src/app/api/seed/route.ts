@@ -12,11 +12,13 @@ import {
   services,
 } from "@/db/schema";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
+    const url = new URL(request.url);
+    const force = url.searchParams.get("force") === "1";
     const db = await getDb();
     const [{ value: userCount }] = await db.select({ value: count() }).from(users);
-    if (userCount > 0) {
+    if (userCount > 0 && !force) {
       return NextResponse.json({ message: "دیتابیس قبلاً سید شده است." });
     }
 
@@ -87,22 +89,59 @@ export async function POST() {
       },
     ]);
 
-    const sampleFreelancers = Array.from({ length: 14 }, (_, i) => ({
-      id: `user-fl-${i + 2}`,
-      name: `فریلنسر نمونه ${i + 2}`,
-      email: `fl${i + 2}@karazad.ir`,
+    const realisticFreelancers = [
+      { id: "user-fl-2", name: "مریم حسینی", title: "طراح ارشد UI/UX و محصول", city: "تهران", skills: ["Figma", "UI/UX", "Design System", "Prototyping"], ratingAvg: 5.0, ratingCount: 18, completedProjects: 24 },
+      { id: "user-fl-3", name: "امیرحسین رضایی", title: "توسعه‌دهنده فول‌استک Next.js و Node", city: "تهران", skills: ["Next.js", "TypeScript", "PostgreSQL", "Tailwind CSS"], ratingAvg: 4.9, ratingCount: 15, completedProjects: 19 },
+      { id: "user-fl-4", name: "زهرا کاظمی", title: "طراح گرافیک، لوگو و هویت بصری", city: "اصفهان", skills: ["Illustrator", "Photoshop", "Logo Design", "Branding"], ratingAvg: 4.9, ratingCount: 14, completedProjects: 21 },
+      { id: "user-fl-5", name: "محمدمهدی شریفی", title: "متخصص سئو و بازاریابی محتوا", city: "مشهد", skills: ["SEO", "Google Analytics", "Content Strategy", "WordPress"], ratingAvg: 4.8, ratingCount: 11, completedProjects: 16 },
+      { id: "user-fl-6", name: "سارا احمدی", title: "تولیدکننده محتوای تخصصی و کپی‌رایتر", city: "شیراز", skills: ["کپی‌رایتینگ", "تولید محتوا", "ویراستاری", "سئو محتوا"], ratingAvg: 4.8, ratingCount: 12, completedProjects: 17 },
+      { id: "user-fl-7", name: "علی‌اصغر مرادی", title: "توسعه‌دهنده اپلیکیشن موبایل (Flutter)", city: "تبریز", skills: ["Flutter", "Dart", "Firebase", "REST API"], ratingAvg: 4.7, ratingCount: 9, completedProjects: 13 },
+      { id: "user-fl-8", name: "فاطمه زارعی", title: "مترجم تخصصی انگلیسی و فارسی", city: "تهران", skills: ["ترجمه تخصصی", "زیرنویس", "ویراستاری", "تایپ"], ratingAvg: 4.7, ratingCount: 10, completedProjects: 15 },
+      { id: "user-fl-9", name: "حسین جعفری", title: "تدوینگر ویدیو و موشن‌گرافیست", city: "کرج", skills: ["After Effects", "Premiere Pro", "Motion Graphics"], ratingAvg: 4.6, ratingCount: 8, completedProjects: 11 },
+      { id: "user-fl-10", name: "نگین فرهادی", title: "متخصص هوش مصنوعی و اتوماسیون", city: "تهران", skills: ["Python", "LLM", "Prompt Engineering", "LangChain"], ratingAvg: 4.9, ratingCount: 7, completedProjects: 9 },
+      { id: "user-fl-11", name: "رضا نوری", title: "مهندس معماری و طراحی سه‌بعدی", city: "اصفهان", skills: ["AutoCAD", "3ds Max", "V-Ray", "Revit"], ratingAvg: 4.6, ratingCount: 6, completedProjects: 10 },
+      { id: "user-fl-12", name: "هانیه صادقی", title: "حسابدار و مشاور مالی کسب‌وکار", city: "تهران", skills: ["حسابداری", "اکسل پیشرفته", "مالیات", "بودجه‌بندی"], ratingAvg: 4.7, ratingCount: 8, completedProjects: 12 },
+      { id: "user-fl-13", name: "پویا کریمی", title: "گوینده، نریتور و صدابردار", city: "شیراز", skills: ["نریشن", "میکس و مسترینگ", "پادکست", "Adobe Audition"], ratingAvg: 4.5, ratingCount: 5, completedProjects: 8 },
+      { id: "user-fl-14", name: "مهدی قاسمی", title: "متخصص وردپرس و ووکامرس", city: "رشت", skills: ["WordPress", "WooCommerce", "Elementor", "PHP"], ratingAvg: 4.6, ratingCount: 9, completedProjects: 14 },
+      { id: "user-fl-15", name: "الهام موسوی", title: "ادمین شبکه‌های اجتماعی و کمپین", city: "تهران", skills: ["اینستاگرام", "تولید ریلز", "کمپین تبلیغاتی", "سناریونویسی"], ratingAvg: 4.5, ratingCount: 7, completedProjects: 10 },
+    ];
+
+    const sampleFreelancers = realisticFreelancers.map((fl) => ({
+      id: fl.id,
+      name: fl.name,
+      email: `${fl.id}@karazad.ir`,
       passwordHash: testHash,
       role: "freelancer",
       isBlocked: 0,
-      title: cats[i % cats.length].name,
-      bio: "متخصص با سابقه اجرای پروژه‌های موفق و تحویل به‌موقع.",
-      city: ["تهران", "شیراز", "مشهد", "تبریز", "اصفهان"][i % 5],
-      skills: JSON.stringify(["مهارت ۱", "مهارت ۲", "مهارت ۳"]),
-      ratingAvg: Number((4.2 + (i % 7) * 0.1).toFixed(1)),
-      ratingCount: 3 + (i % 6),
-      completedProjects: 4 + i,
+      title: fl.title,
+      bio: `${fl.title} با ${fl.completedProjects} پروژه موفق در کارآزاد.`,
+      city: fl.city,
+      skills: JSON.stringify(fl.skills),
+      ratingAvg: fl.ratingAvg,
+      ratingCount: fl.ratingCount,
+      completedProjects: fl.completedProjects,
       createdAt: now,
     }));
+
+    if (force && userCount > 0) {
+      const { eq } = await import("drizzle-orm");
+      for (const fl of sampleFreelancers) {
+        await db
+          .update(users)
+          .set({
+            name: fl.name,
+            title: fl.title,
+            bio: fl.bio,
+            city: fl.city,
+            skills: fl.skills,
+            ratingAvg: fl.ratingAvg,
+            ratingCount: fl.ratingCount,
+            completedProjects: fl.completedProjects,
+          })
+          .where(eq(users.id, fl.id));
+      }
+      return NextResponse.json({ message: "فریلنسرهای واقعی با موفقیت به‌روزرسانی شدند." });
+    }
     for (let i = 0; i < sampleFreelancers.length; i += 5) {
       await db.insert(users).values(sampleFreelancers.slice(i, i + 5));
     }
