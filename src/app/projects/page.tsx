@@ -159,19 +159,28 @@ export default async function ProjectsPage({
                 className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-3 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h2 className="font-bold text-base text-[#0F172A]">
-                    {proj.title}
-                  </h2>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                      <span>جدید</span>
+                      {cat && (
+                        <span className="px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] font-medium">
+                          {cat.name}
+                        </span>
+                      )}
+                      {proj.budgetMax >= 15000000 && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#B45309] font-bold">
+                          برجسته
+                        </span>
+                      )}
+                    </div>
+                    <h2 className="font-bold text-base text-[#0F172A]">
+                      {proj.title}
+                    </h2>
+                  </div>
                   <span className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#16A34A]/15 text-[#16A34A]">
                     {getProjectStatusLabel(proj.status)}
                   </span>
                 </div>
-
-                {cat && (
-                  <span className="inline-block px-2.5 py-0.5 rounded-md text-xs font-medium bg-[#0F4C5C]/10 text-[#0F4C5C]">
-                    {cat.name}
-                  </span>
-                )}
 
                 <p className="text-xs text-[#64748B] line-clamp-2">
                   {proj.description}

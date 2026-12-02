@@ -57,7 +57,10 @@ export default async function FreelancersPage({
     .from(users)
     .where(and(...conditions))
     .orderBy(
-      sort === "projects" ? desc(users.completedProjects) : desc(users.ratingAvg)
+      sort === "projects"
+        ? desc(users.completedProjects)
+        : desc(users.ratingAvg),
+      desc(users.completedProjects)
     );
 
   return (

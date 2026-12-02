@@ -52,7 +52,7 @@ export default async function HomePage() {
       })
       .from(users)
       .where(eq(users.role, "freelancer"))
-      .orderBy(desc(users.ratingAvg))
+      .orderBy(desc(users.ratingAvg), desc(users.completedProjects))
       .limit(4),
   ]);
 
