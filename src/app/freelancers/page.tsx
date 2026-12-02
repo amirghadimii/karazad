@@ -53,6 +53,7 @@ export default async function FreelancersPage({
       ratingAvg: users.ratingAvg,
       ratingCount: users.ratingCount,
       completedProjects: users.completedProjects,
+      createdAt: users.createdAt,
     })
     .from(users)
     .where(and(...conditions))
@@ -158,6 +159,7 @@ export default async function FreelancersPage({
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#14B8A6]" />
                     {fl.completedProjects.toLocaleString("fa-IR")} پروژه موفق
                   </span>
+                  <span>عضویت: {new Date(fl.createdAt).toLocaleDateString("fa-IR")}</span>
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">

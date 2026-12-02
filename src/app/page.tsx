@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
-import { categories, projects, users } from "@/db/schema";
+import { categories, projects, users, proposals } from "@/db/schema";
 import {
   Search,
   Code2,
@@ -34,27 +34,48 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 export default async function HomePage() {
   const db = await getDb();
 
-  const [allCategories, latestProjects, topFreelancers] = await Promise.all([
-    db.select().from(categories),
-    db
-      .select()
-      .from(projects)
-      .where(isNull(projects.deletedAt))
-      .orderBy(desc(projects.createdAt))
-      .limit(3),
-    db
-      .select({
-        id: users.id,
-        name: users.name,
-        title: users.title,
-        ratingAvg: users.ratingAvg,
-        completedProjects: users.completedProjects,
-      })
-      .from(users)
-      .where(eq(users.role, "freelancer"))
-      .orderBy(desc(users.ratingAvg), desc(users.completedProjects))
-      .limit(4),
-  ]);
+  const [allCategories, latestProjects, topFreelancers, [{ value: completedCount }], allProposals] =
+    await Promise.all([
+      db.select().from(categories),
+      db
+        .select({
+          id: projects.id,
+          title: projects.title,
+          description: projects.description,
+          budgetMin: projects.budgetMin,
+          budgetMax: projects.budgetMax,
+          createdAt: projects.createdAt,
+          deadline: projects.deadline,
+          employerName: users.name,
+        })
+        .from(projects)
+        .leftJoin(users, eq(projects.employerId, users.id))
+        .where(and(isNull(projects.deletedAt), eq(projects.isPrivate, 0)))
+        .orderBy(desc(projects.createdAt))
+        .limit(3),
+      db
+        .select({
+          id: users.id,
+          name: users.name,
+          title: users.title,
+          ratingAvg: users.ratingAvg,
+          completedProjects: users.completedProjects,
+        })
+        .from(users)
+        .where(eq(users.role, "freelancer"))
+        .orderBy(desc(users.ratingAvg), desc(users.completedProjects))
+        .limit(4),
+      db
+        .select({ value: count() })
+        .from(projects)
+        .where(and(isNull(projects.deletedAt), eq(projects.status, "completed"))),
+      db.select({ projectId: proposals.projectId }).from(proposals),
+    ]);
+
+  const propCountMap = new Map<string, number>();
+  for (const p of allProposals) {
+    propCountMap.set(p.projectId, (propCountMap.get(p.projectId) || 0) + 1);
+  }
 
   return (
     <div className="space-y-12 pb-12">
@@ -100,8 +121,8 @@ export default async function HomePage() {
                 <ShieldCheck className="w-4 h-4 text-[#14B8A6]" />
                 مورد اعتماد کسب‌وکارهای ایرانی
               </span>
+              <span>{completedCount.toLocaleString("fa-IR")} پروژه تکمیل‌شده</span>
               <span>همکاری مستقیم بدون کمیسیون</span>
-              <span>تسویه شفاف بین طرفین</span>
             </div>
           </div>
 
@@ -166,13 +187,19 @@ export default async function HomePage() {
               className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-4 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
             >
               <div className="space-y-2">
-                <div className="text-[11px] text-[#64748B]">جدید</div>
+                <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+                  <span>ثبت: {new Date(proj.createdAt).toLocaleDateString("fa-IR")}</span>
+                  <span>{(propCountMap.get(proj.id) || 0).toLocaleString("fa-IR")} پیشنهاد</span>
+                </div>
                 <h3 className="font-bold text-sm text-[#0F172A] line-clamp-1">
                   {proj.title}
                 </h3>
                 <p className="text-xs text-[#64748B] line-clamp-2 leading-5">
                   {proj.description}
                 </p>
+                <div className="text-[11px] text-[#64748B]">
+                  کارفرما: {proj.employerName || "کارفرما"}
+                </div>
               </div>
               <div className="pt-3 border-t border-[#E2E8F0] text-xs font-bold text-[#0F4C5C]">
                 {proj.budgetMin.toLocaleString("fa-IR")} تا{" "}

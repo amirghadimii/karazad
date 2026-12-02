@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { contests, contestSubmissions } from "@/db/schema";
+import { contests, contestSubmissions, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import ContestClient from "@/components/ContestClient";
 import { Award, Calendar, Clock } from "lucide-react";
@@ -23,13 +23,26 @@ export default async function ContestDetailPage({
   const db = await getDb();
   const user = await getCurrentUser();
 
-  const [contest] = await db
-    .select()
+  const [contestRow] = await db
+    .select({
+      id: contests.id,
+      employerId: contests.employerId,
+      title: contests.title,
+      description: contests.description,
+      prizeAmount: contests.prizeAmount,
+      deadline: contests.deadline,
+      status: contests.status,
+      winnerSubmissionId: contests.winnerSubmissionId,
+      createdAt: contests.createdAt,
+      organizerName: users.name,
+    })
     .from(contests)
+    .leftJoin(users, eq(contests.employerId, users.id))
     .where(eq(contests.id, id))
     .limit(1);
 
-  if (!contest) notFound();
+  if (!contestRow) notFound();
+  const contest = contestRow;
 
   const submissions = await db
     .select()
@@ -72,7 +85,8 @@ export default async function ContestDetailPage({
           <div className="flex items-center gap-2 text-xs text-[#64748B]">
             <Calendar className="w-3.5 h-3.5" />
             شروع: {new Date(contest.createdAt).toLocaleDateString("fa-IR")} — پایان:{" "}
-            {new Date(contest.deadline).toLocaleDateString("fa-IR")}
+            {new Date(contest.deadline).toLocaleDateString("fa-IR")} — برگزارکننده:{" "}
+            {contest.organizerName || "کارفرما"}
           </div>
         </div>
       </div>

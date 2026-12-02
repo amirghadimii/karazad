@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { contests } from "@/db/schema";
+import { contests, users } from "@/db/schema";
 import { Award, Calendar, Clock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,20 @@ function formatFaDate(iso: string) {
 
 export default async function ContestsPage() {
   const db = await getDb();
-  const list = await db.select().from(contests).orderBy(desc(contests.createdAt));
+  const list = await db
+    .select({
+      id: contests.id,
+      title: contests.title,
+      description: contests.description,
+      prizeAmount: contests.prizeAmount,
+      deadline: contests.deadline,
+      status: contests.status,
+      createdAt: contests.createdAt,
+      organizerName: users.name,
+    })
+    .from(contests)
+    .leftJoin(users, eq(contests.employerId, users.id))
+    .orderBy(desc(contests.createdAt));
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-6">
@@ -79,6 +92,7 @@ export default async function ContestsPage() {
                   شروع: {formatFaDate(c.createdAt)}
                 </span>
                 <span>پایان: {formatFaDate(c.deadline)}</span>
+                <span>برگزارکننده: {c.organizerName || "کارفرما"}</span>
               </div>
             </Link>
           );

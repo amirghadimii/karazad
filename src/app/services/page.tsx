@@ -22,6 +22,7 @@ export default async function ServicesPage() {
       description: services.description,
       price: services.price,
       deliveryDays: services.deliveryDays,
+      createdAt: services.createdAt,
       sellerName: users.name,
       categoryName: categories.name,
     })
@@ -65,9 +66,14 @@ export default async function ServicesPage() {
               <h2 className="font-bold text-base text-[#0F172A]">{s.title}</h2>
               <p className="text-xs text-[#64748B] line-clamp-2">{s.description}</p>
             </div>
-            <div className="pt-3 border-t border-[#E2E8F0] text-xs font-bold text-[#14B8A6]">
-              قیمت توافقی: {s.price.toLocaleString("fa-IR")} تومان — تحویل{" "}
-              {s.deliveryDays.toLocaleString("fa-IR")} روزه
+            <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-xs font-bold text-[#14B8A6]">
+              <span>
+                قیمت توافقی: {s.price.toLocaleString("fa-IR")} تومان — تحویل{" "}
+                {s.deliveryDays.toLocaleString("fa-IR")} روزه
+              </span>
+              <span className="text-[11px] font-normal text-[#64748B]">
+                ثبت: {new Date(s.createdAt).toLocaleDateString("fa-IR")}
+              </span>
             </div>
           </Link>
         ))}

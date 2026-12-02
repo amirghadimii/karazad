@@ -87,6 +87,8 @@ export default async function ProjectDetailPage({
                 </Link>
               )}
               <span>کارفرما: {employer?.name || "کاربر کارآزاد"}</span>
+              <span>ثبت: {new Date(project.createdAt).toLocaleDateString("fa-IR")}</span>
+              <span>مهلت: {new Date(project.deadline).toLocaleDateString("fa-IR")}</span>
               <span>پیشنهادها: {proposalCount.toLocaleString("fa-IR")}</span>
             </div>
           </div>

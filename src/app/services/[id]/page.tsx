@@ -28,6 +28,7 @@ export default async function ServiceDetailPage({
       description: services.description,
       price: services.price,
       deliveryDays: services.deliveryDays,
+      createdAt: services.createdAt,
       sellerId: users.id,
       sellerName: users.name,
       categoryName: categories.name,
@@ -81,7 +82,8 @@ export default async function ServiceDetailPage({
             (تسویه خارج از سامانه)
           </div>
           <div className="text-xs text-[#64748B]">
-            زمان تحویل: {row.deliveryDays.toLocaleString("fa-IR")} روز
+            زمان تحویل: {row.deliveryDays.toLocaleString("fa-IR")} روز • تاریخ ثبت:{" "}
+            {new Date(row.createdAt).toLocaleDateString("fa-IR")}
           </div>
         </div>
         <ServiceOrderButton serviceId={row.id} isLoggedIn={Boolean(currentUser)} />

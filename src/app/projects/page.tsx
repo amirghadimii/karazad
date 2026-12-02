@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { and, desc, eq, isNull, like, or, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, categories } from "@/db/schema";
+import { projects, categories, users, proposals } from "@/db/schema";
 import {
   Briefcase,
   Clock,
@@ -78,11 +78,31 @@ export default async function ProjectsPage({
     conditions.push(lte(projects.budgetMin, maxBudget));
   }
 
-  const allMatching = await db
-    .select()
-    .from(projects)
-    .where(and(...conditions))
-    .orderBy(desc(projects.createdAt));
+  const [allMatching, allProposals] = await Promise.all([
+    db
+      .select({
+        id: projects.id,
+        title: projects.title,
+        description: projects.description,
+        categoryId: projects.categoryId,
+        budgetMin: projects.budgetMin,
+        budgetMax: projects.budgetMax,
+        deadline: projects.deadline,
+        status: projects.status,
+        createdAt: projects.createdAt,
+        employerName: users.name,
+      })
+      .from(projects)
+      .leftJoin(users, eq(projects.employerId, users.id))
+      .where(and(...conditions))
+      .orderBy(desc(projects.createdAt)),
+    db.select({ projectId: proposals.projectId }).from(proposals),
+  ]);
+
+  const propCountMap = new Map<string, number>();
+  for (const p of allProposals) {
+    propCountMap.set(p.projectId, (propCountMap.get(p.projectId) || 0) + 1);
+  }
 
   const totalCount = allMatching.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -190,7 +210,8 @@ export default async function ProjectsPage({
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]">
-                      <span>جدید</span>
+                      <span>ثبت: {new Date(proj.createdAt).toLocaleDateString("fa-IR")}</span>
+                      <span>• مهلت: {new Date(proj.deadline).toLocaleDateString("fa-IR")}</span>
                       {cat && (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] font-medium">
                           <CatIcon className="w-3 h-3" />
@@ -234,7 +255,7 @@ export default async function ProjectsPage({
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
-                    مشاهده و ارسال پیشنهاد
+                    {(propCountMap.get(proj.id) || 0).toLocaleString("fa-IR")} پیشنهاد • کارفرما: {proj.employerName || "کارفرما"}
                   </span>
                 </div>
               </Link>
