@@ -22,6 +22,9 @@ export default function RootLayout({
               <span>کارآزاد</span>
             </Link>
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#0F172A]">
+              <Link href="/categories" className="hover:text-[#0F4C5C] transition-colors">
+                دسته‌بندی‌ها
+              </Link>
               <Link href="/projects" className="hover:text-[#0F4C5C] transition-colors">
                 پروژه‌ها
               </Link>
