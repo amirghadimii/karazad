@@ -21,9 +21,9 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
         <HeaderNav isAdmin={user?.role === "admin"} />
 
-        <main className="flex-1">{children}</main>
+        <main>{children}</main>
 
-        <footer className="bg-white border-t border-[#E2E8F0] mt-12">
+        <footer className="bg-white border-t border-[#E2E8F0] flex-1">
           <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-sm">
             <div className="space-y-3">
               <div className="font-extrabold text-base text-[#0F4C5C]">کارآزاد</div>
