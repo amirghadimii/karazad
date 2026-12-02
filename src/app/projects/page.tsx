@@ -4,6 +4,7 @@ import { and, desc, eq, isNull, like, or, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { projects, categories } from "@/db/schema";
 import { Briefcase, Clock, Search, ChevronRight, ChevronLeft } from "lucide-react";
+import { getProjectStatusLabel } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
@@ -162,7 +163,7 @@ export default async function ProjectsPage({
                     {proj.title}
                   </h2>
                   <span className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#16A34A]/15 text-[#16A34A]">
-                    {proj.status === "open" ? "باز" : proj.status}
+                    {getProjectStatusLabel(proj.status)}
                   </span>
                 </div>
 

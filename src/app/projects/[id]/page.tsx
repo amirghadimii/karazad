@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { projects, categories, proposals, users } from "@/db/schema";
 import ProposalForm from "@/components/ProposalForm";
 import { Briefcase, Calendar, Tag } from "lucide-react";
+import { getProjectStatusLabel } from "@/lib/status";
 
 export const dynamic = "force-dynamic";
 
@@ -90,7 +91,7 @@ export default async function ProjectDetailPage({
             </div>
           </div>
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#16A34A]/15 text-[#16A34A]">
-            {project.status === "open" ? "باز" : project.status}
+            {getProjectStatusLabel(project.status)}
           </span>
         </div>
 
