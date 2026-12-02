@@ -4,6 +4,7 @@ import { and, desc, eq, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { contests, users } from "@/db/schema";
 import { Award, Calendar, Clock, Search } from "lucide-react";
+import { getCategoryCoverUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +46,7 @@ export default async function ContestsPage({
     .select({
       id: contests.id,
       title: contests.title,
+      categoryId: contests.categoryId,
       description: contests.description,
       prizeAmount: contests.prizeAmount,
       deadline: contests.deadline,
@@ -121,6 +123,11 @@ export default async function ContestsPage({
               className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-3 h-full hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
             >
               <div className="space-y-3">
+                <img
+                  src={getCategoryCoverUrl(c.categoryId)}
+                  alt={c.title}
+                  className="w-full h-32 object-cover rounded-[10px] border border-[#E2E8F0]"
+                />
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="font-bold text-base text-[#0F172A]">{c.title}</h2>
                   <span

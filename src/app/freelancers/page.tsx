@@ -3,6 +3,7 @@ import Link from "next/link";
 import { and, desc, eq, isNull, like, or, gte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, categories } from "@/db/schema";
+import { getAvatarUrl } from "@/lib/media";
 import { Star, MapPin, CheckCircle2, Search, ChevronRight, ChevronLeft } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -175,9 +176,11 @@ export default async function FreelancersPage({
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-11 h-11 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                      {fl.name.slice(0, 1)}
-                    </div>
+                    <img
+                      src={getAvatarUrl(fl.id)}
+                      alt={fl.name}
+                      className="w-11 h-11 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+                    />
                     <div className="min-w-0">
                       <h2 className="font-bold text-base text-[#0F172A] truncate">{fl.name}</h2>
                       <p className="text-xs text-[#64748B] truncate">{fl.title || "فریلنسر"}</p>

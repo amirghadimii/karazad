@@ -4,6 +4,7 @@ import { and, desc, eq, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { services, users, categories } from "@/db/schema";
 import { Package, User, Tag, Search } from "lucide-react";
+import { getCategoryCoverUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,9 @@ export default async function ServicesPage({
       deliveryDays: services.deliveryDays,
       createdAt: services.createdAt,
       sellerName: users.name,
+      categoryId: services.categoryId,
       categoryName: categories.name,
+      categorySlug: categories.slug,
     })
     .from(services)
     .leftJoin(users, eq(services.freelancerId, users.id))
@@ -123,9 +126,11 @@ export default async function ServicesPage({
             className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-4 h-full hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
           >
             <div className="space-y-3">
-              <div className="h-28 rounded-[10px] bg-gradient-to-l from-[#0F4C5C]/10 to-[#14B8A6]/15 flex items-center justify-center">
-                <Package className="w-10 h-10 text-[#0F4C5C]" />
-              </div>
+              <img
+                src={getCategoryCoverUrl(s.categorySlug || s.categoryId)}
+                alt={s.categoryName || s.title}
+                className="w-full h-32 object-cover rounded-[10px] border border-[#E2E8F0]"
+              />
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] font-medium">
                   <Tag className="w-3 h-3" />

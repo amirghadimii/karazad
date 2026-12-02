@@ -5,6 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, services, reviews } from "@/db/schema";
 import FreelancerProfileClient from "@/components/FreelancerProfileClient";
+import { getAvatarUrl } from "@/lib/media";
 import { Star, MapPin, CheckCircle2, Send } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -71,9 +72,11 @@ export default async function FreelancerDetailPage({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <aside className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-4 h-fit shadow-[0_1px_3px_rgba(15,23,42,.08)]">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-full bg-[#0F4C5C] text-white font-extrabold text-lg flex items-center justify-center shrink-0">
-              {freelancer.name.slice(0, 1)}
-            </div>
+            <img
+              src={getAvatarUrl(freelancer.id)}
+              alt={freelancer.name}
+              className="w-14 h-14 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+            />
             <div className="space-y-1 min-w-0">
               <h1 className="text-xl font-extrabold text-[#0F172A] truncate">
                 {freelancer.name}

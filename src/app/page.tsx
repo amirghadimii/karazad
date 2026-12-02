@@ -3,6 +3,7 @@ import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, users, proposals } from "@/db/schema";
 import HeroSearchForm from "@/components/HeroSearchForm";
+import { getAvatarUrl } from "@/lib/media";
 import {
   Code2,
   FileText,
@@ -242,9 +243,11 @@ export default async function HomePage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                      {fl.name.slice(0, 1)}
-                    </div>
+                    <img
+                      src={getAvatarUrl(fl.id)}
+                      alt={fl.name}
+                      className="w-11 h-11 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+                    />
                     <div className="min-w-0">
                       <div className="font-bold text-sm text-[#0F172A] truncate">
                         {fl.name}

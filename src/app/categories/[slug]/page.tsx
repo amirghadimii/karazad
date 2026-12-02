@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { and, desc, eq, isNull, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, services, users } from "@/db/schema";
+import { getAvatarUrl } from "@/lib/media";
 import { Briefcase, Clock, ArrowLeft, User, Star } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -242,9 +243,11 @@ export default async function CategoryLandingPage({
                 className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex items-center justify-between gap-3 hover:border-[#0F4C5C] transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
-                    {fl.name.slice(0, 1)}
-                  </div>
+                  <img
+                    src={getAvatarUrl(fl.id)}
+                    alt={fl.name}
+                    className="w-10 h-10 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+                  />
                   <div className="min-w-0">
                     <div className="font-bold text-sm text-[#0F172A] truncate">{fl.name}</div>
                     <div className="text-xs text-[#64748B] truncate">{fl.title}</div>

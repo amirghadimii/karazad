@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, X, Search } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, X, Search, LogOut } from "lucide-react";
 import KarAzadLogo from "@/components/KarAzadLogo";
 
 const BASE_LINKS = [
@@ -22,6 +22,7 @@ export default function HeaderNav({
   isLoggedIn?: boolean;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const isHome = pathname === "/";
 
@@ -30,6 +31,12 @@ export default function HeaderNav({
     ...(isLoggedIn ? [{ href: "/messages", label: "پیام‌ها" }] : []),
     ...(isAdmin ? [{ href: "/admin", label: "پنل مدیر" }] : []),
   ];
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/auth/login");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
@@ -70,12 +77,23 @@ export default function HeaderNav({
               <Search className="w-4 h-4" />
             </Link>
           )}
-          <Link
-            href="/auth/login"
-            className="px-3 md:px-4 h-9 md:h-10 inline-flex items-center justify-center rounded-[10px] border border-[#E2E8F0] text-xs md:text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
-          >
-            ورود
-          </Link>
+          {!isLoggedIn ? (
+            <Link
+              href="/auth/login"
+              className="px-3 md:px-4 h-9 md:h-10 inline-flex items-center justify-center rounded-[10px] border border-[#E2E8F0] text-xs md:text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+            >
+              ورود
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="px-3 h-9 md:h-10 inline-flex items-center justify-center gap-1 rounded-[10px] border border-[#E2E8F0] text-xs font-medium text-[#DC2626] hover:bg-[#DC2626]/5"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              خروج
+            </button>
+          )}
           <Link
             href="/new-project"
             className="px-3 md:px-4 h-9 md:h-10 inline-flex items-center justify-center rounded-[10px] bg-[#0F4C5C] text-white text-xs md:text-sm font-bold hover:opacity-95 whitespace-nowrap"

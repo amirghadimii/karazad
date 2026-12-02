@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
+import { getCategoryCoverUrl } from "@/lib/media";
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Code2,
@@ -226,7 +227,13 @@ export default async function ProjectsPage({
                 href={`/projects/${proj.id}`}
                 className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col justify-between gap-3 h-full hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="space-y-3">
+                  <img
+                    src={getCategoryCoverUrl(cat?.slug || proj.categoryId)}
+                    alt={cat?.name || proj.title}
+                    className="w-full h-32 object-cover rounded-[10px] border border-[#E2E8F0]"
+                  />
+                  <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]">
                       <span>ثبت: {new Date(proj.createdAt).toLocaleDateString("fa-IR")}</span>
@@ -265,6 +272,7 @@ export default async function ProjectsPage({
                 <p className="text-xs text-[#64748B] line-clamp-2">
                   {proj.description}
                 </p>
+                </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0] text-xs text-[#64748B]">
                   <span className="inline-flex items-center gap-1 text-[#0F4C5C] font-bold">

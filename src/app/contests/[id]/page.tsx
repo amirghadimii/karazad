@@ -7,6 +7,7 @@ import { contests, contestSubmissions, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import ContestClient from "@/components/ContestClient";
 import { Award, Calendar, Clock } from "lucide-react";
+import { getCategoryCoverUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,7 @@ export default async function ContestDetailPage({
       id: contests.id,
       employerId: contests.employerId,
       title: contests.title,
+      categoryId: contests.categoryId,
       description: contests.description,
       prizeAmount: contests.prizeAmount,
       deadline: contests.deadline,
@@ -70,6 +72,11 @@ export default async function ContestDetailPage({
       </div>
 
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-4">
+        <img
+          src={getCategoryCoverUrl(contest.categoryId)}
+          alt={contest.title}
+          className="w-full h-44 object-cover rounded-[10px] border border-[#E2E8F0]"
+        />
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A]">
             {contest.title}

@@ -7,6 +7,7 @@ import { services, users, categories } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import ServiceOrderButton from "@/components/ServiceOrderButton";
 import { Package, User, Tag } from "lucide-react";
+import { getCategoryCoverUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -62,9 +63,11 @@ export default async function ServiceDetailPage({
       </div>
 
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-8 space-y-5 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
-        <div className="h-36 rounded-[12px] bg-gradient-to-l from-[#0F4C5C]/10 to-[#14B8A6]/15 flex items-center justify-center">
-          <Package className="w-12 h-12 text-[#0F4C5C]" />
-        </div>
+        <img
+          src={getCategoryCoverUrl(row.categorySlug)}
+          alt={row.categoryName || row.title}
+          className="w-full h-44 object-cover rounded-[12px] border border-[#E2E8F0]"
+        />
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
           {row.categoryName && (
