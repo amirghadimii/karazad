@@ -132,9 +132,14 @@ export default async function FreelancersPage({
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h2 className="font-bold text-base text-[#0F172A]">{fl.name}</h2>
-                    <p className="text-xs text-[#64748B]">{fl.title || "فریلنسر"}</p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-full bg-[#0F4C5C] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                      {fl.name.slice(0, 1)}
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="font-bold text-base text-[#0F172A] truncate">{fl.name}</h2>
+                      <p className="text-xs text-[#64748B] truncate">{fl.title || "فریلنسر"}</p>
+                    </div>
                   </div>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#B45309] text-xs font-bold">
                     <Star className="w-3.5 h-3.5 fill-current" />

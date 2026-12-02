@@ -3,8 +3,32 @@ import Link from "next/link";
 import { and, desc, eq, isNull, like, or, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { projects, categories } from "@/db/schema";
-import { Briefcase, Clock, Search, ChevronRight, ChevronLeft } from "lucide-react";
+import {
+  Briefcase,
+  Clock,
+  Search,
+  ChevronRight,
+  ChevronLeft,
+  Code2,
+  FileText,
+  Palette,
+  TrendingUp,
+  Compass,
+  Mic,
+  Sparkles,
+} from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Code2,
+  FileText,
+  Palette,
+  TrendingUp,
+  Briefcase,
+  Compass,
+  Mic,
+  Sparkles,
+};
 
 export const dynamic = "force-dynamic";
 
@@ -152,6 +176,11 @@ export default async function ProjectsPage({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {items.map((proj) => {
             const cat = catMap.get(proj.categoryId);
+            const CatIcon = cat ? ICON_MAP[cat.icon] || Briefcase : Briefcase;
+            const isUrgent =
+              new Date(proj.deadline).getTime() - Date.now() <= 15 * 86400000 &&
+              proj.budgetMin >= 5000000;
+            const isPro = proj.budgetMax >= 20000000;
             return (
               <Link
                 key={proj.id}
@@ -160,16 +189,27 @@ export default async function ProjectsPage({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#64748B]">
                       <span>جدید</span>
                       {cat && (
-                        <span className="px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] font-medium">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0F4C5C]/10 text-[#0F4C5C] font-medium">
+                          <CatIcon className="w-3 h-3" />
                           {cat.name}
+                        </span>
+                      )}
+                      {isUrgent && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#DC2626]/10 text-[#DC2626] font-bold">
+                          فوری
                         </span>
                       )}
                       {proj.budgetMax >= 15000000 && (
                         <span className="px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#B45309] font-bold">
                           برجسته
+                        </span>
+                      )}
+                      {isPro && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#14B8A6]/15 text-[#0F4C5C] font-bold">
+                          حرفه‌ای
                         </span>
                       )}
                     </div>
