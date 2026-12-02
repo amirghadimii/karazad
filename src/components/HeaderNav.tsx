@@ -39,40 +39,47 @@ export default function HeaderNav({
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
-      <div className="max-w-[1200px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
+    <header className="sticky top-0 z-40 bg-[var(--surface)]/95 backdrop-blur-sm border-b border-[var(--border)]">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-6 h-[72px] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
           <button
             type="button"
-            aria-label="منو"
+            aria-label="باز کردن منو"
             onClick={() => setOpen((v) => !v)}
-            className="md:hidden w-9 h-9 rounded-[8px] border border-[#E2E8F0] inline-flex items-center justify-center text-[#0F172A]"
+            className="md:hidden w-10 h-10 rounded-[8px] border border-[var(--border)] inline-flex items-center justify-center text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors"
           >
-            {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-          <Link href="/" className="flex items-center">
-            <KarAzadLogo size={32} />
+          <Link href="/" className="flex items-center shrink-0">
+            <KarAzadLogo size={34} />
           </Link>
         </div>
 
-        <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-[#0F172A]">
-          {navLinks.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="hover:text-[#0F4C5C] transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav className="hidden md:flex items-center gap-6 text-[15px] font-medium text-[var(--ink)]">
+          {navLinks.map((item) => {
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`transition-colors py-1 ${
+                  active
+                    ? "text-[var(--brand)] font-bold"
+                    : "text-[var(--ink)] hover:text-[var(--brand)]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {!isHome && (
             <Link
               href="/projects"
               aria-label="جست‌وجوی پروژه‌ها"
-              className="w-9 h-9 rounded-[8px] border border-[#E2E8F0] inline-flex items-center justify-center text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="w-10 h-10 rounded-[8px] border border-[var(--border)] inline-flex items-center justify-center text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors"
             >
               <Search className="w-4 h-4" />
             </Link>
@@ -80,7 +87,7 @@ export default function HeaderNav({
           {!isLoggedIn ? (
             <Link
               href="/auth/login"
-              className="px-3 md:px-4 h-9 md:h-10 inline-flex items-center justify-center rounded-[10px] border border-[#E2E8F0] text-xs md:text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+              className="px-3.5 md:px-4 h-10 inline-flex items-center justify-center rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs md:text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] transition-colors"
             >
               ورود
             </Link>
@@ -88,7 +95,7 @@ export default function HeaderNav({
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3 h-9 md:h-10 inline-flex items-center justify-center gap-1 rounded-[10px] border border-[#E2E8F0] text-xs font-medium text-[#DC2626] hover:bg-[#DC2626]/5"
+              className="px-3 h-10 inline-flex items-center justify-center gap-1.5 rounded-[8px] border border-[var(--border)] text-xs font-medium text-[var(--danger)] hover:bg-[var(--surface-muted)] transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               خروج
@@ -96,7 +103,7 @@ export default function HeaderNav({
           )}
           <Link
             href="/new-project"
-            className="px-3 md:px-4 h-9 md:h-10 inline-flex items-center justify-center rounded-[10px] bg-[#0F4C5C] text-white text-xs md:text-sm font-bold hover:opacity-95 whitespace-nowrap"
+            className="px-3.5 md:px-5 h-10 inline-flex items-center justify-center rounded-[8px] bg-[var(--brand)] text-white text-xs md:text-sm font-bold hover:opacity-95 transition-opacity whitespace-nowrap"
           >
             ثبت پروژه
           </Link>
@@ -104,13 +111,13 @@ export default function HeaderNav({
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 py-3 space-y-2">
+        <div className="md:hidden border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 space-y-1">
           {navLinks.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
-              className="block py-2 text-sm font-medium text-[#0F172A] hover:text-[#0F4C5C]"
+              className="block py-2.5 px-2 rounded-[8px] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-muted)] hover:text-[var(--brand)]"
             >
               {item.label}
             </Link>
