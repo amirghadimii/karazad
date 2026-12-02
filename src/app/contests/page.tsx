@@ -68,7 +68,9 @@ export default async function ContestsPage() {
                 </span>
                 <span className="inline-flex items-center gap-1 text-[#0F4C5C] font-medium">
                   <Clock className="w-3.5 h-3.5" />
-                  {daysLeft.toLocaleString("fa-IR")} روز باقی‌مانده
+                  {c.status === "open"
+                    ? `${daysLeft.toLocaleString("fa-IR")} روز باقی‌مانده`
+                    : "پایان‌یافته"}
                 </span>
               </div>
               <div className="flex items-center gap-3 text-[11px] text-[#64748B]">

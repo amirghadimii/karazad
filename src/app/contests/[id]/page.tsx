@@ -62,11 +62,12 @@ export default async function ContestDetailPage({
           </div>
           <div className="flex items-center gap-1.5 text-xs text-[#0F4C5C] font-medium">
             <Clock className="w-4 h-4" />
-            {Math.max(
-              0,
-              Math.ceil((new Date(contest.deadline).getTime() - Date.now()) / 86400000)
-            ).toLocaleString("fa-IR")}{" "}
-            روز باقی‌مانده
+            {contest.status === "open"
+              ? `${Math.max(
+                  0,
+                  Math.ceil((new Date(contest.deadline).getTime() - Date.now()) / 86400000)
+                ).toLocaleString("fa-IR")} روز باقی‌مانده`
+              : "پایان‌یافته"}
           </div>
           <div className="flex items-center gap-2 text-xs text-[#64748B]">
             <Calendar className="w-3.5 h-3.5" />

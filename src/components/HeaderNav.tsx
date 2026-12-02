@@ -1,0 +1,95 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Menu, X, Search } from "lucide-react";
+
+const NAV_LINKS = [
+  { href: "/categories", label: "دسته‌بندی‌ها" },
+  { href: "/projects", label: "پروژه‌ها" },
+  { href: "/freelancers", label: "فریلنسرها" },
+  { href: "/contests", label: "مسابقات" },
+  { href: "/services", label: "خدمات آماده" },
+  { href: "/admin", label: "پنل مدیر" },
+];
+
+export default function HeaderNav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const isHome = pathname === "/";
+
+  return (
+    <header className="sticky top-0 z-40 bg-white border-b border-[#E2E8F0]">
+      <div className="max-w-[1200px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="منو"
+            onClick={() => setOpen((v) => !v)}
+            className="md:hidden w-9 h-9 rounded-[8px] border border-[#E2E8F0] inline-flex items-center justify-center text-[#0F172A]"
+          >
+            {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-extrabold text-xl text-[#0F4C5C]"
+          >
+            <span>کارآزاد</span>
+          </Link>
+        </div>
+
+        <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-[#0F172A]">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="hover:text-[#0F4C5C] transition-colors"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          {!isHome && (
+            <Link
+              href="/projects"
+              aria-label="جست‌وجوی پروژه‌ها"
+              className="w-9 h-9 rounded-[8px] border border-[#E2E8F0] inline-flex items-center justify-center text-[#0F172A] hover:bg-[#F8FAFC]"
+            >
+              <Search className="w-4 h-4" />
+            </Link>
+          )}
+          <Link
+            href="/auth/login"
+            className="px-3 md:px-4 h-9 md:h-10 inline-flex items-center justify-center rounded-[10px] border border-[#E2E8F0] text-xs md:text-sm font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+          >
+            ورود
+          </Link>
+          <Link
+            href="/new-project"
+            className="px-3 md:px-4 h-9 md:h-10 inline-flex items-center justify-center rounded-[10px] bg-[#0F4C5C] text-white text-xs md:text-sm font-bold hover:opacity-95 whitespace-nowrap"
+          >
+            ثبت پروژه
+          </Link>
+        </div>
+      </div>
+
+      {open && (
+        <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 py-3 space-y-2">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setOpen(false)}
+              className="block py-2 text-sm font-medium text-[#0F172A] hover:text-[#0F4C5C]"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </header>
+  );
+}
