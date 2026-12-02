@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { desc, eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { contests, contestSubmissions } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
+import ContestClient from "@/components/ContestClient";
+import { Award } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "جزئیات مسابقه | کارآزاد",
+};
+
+export default async function ContestDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const db = await getDb();
+  const user = await getCurrentUser();
+
+  const [contest] = await db
+    .select()
+    .from(contests)
+    .where(eq(contests.id, id))
+    .limit(1);
+
+  if (!contest) notFound();
+
+  const submissions = await db
+    .select()
+    .from(contestSubmissions)
+    .where(eq(contestSubmissions.contestId, contest.id))
+    .orderBy(desc(contestSubmissions.createdAt));
+
+  return (
+    <div className="max-w-[1000px] mx-auto px-4 md:px-6 py-8 space-y-6">
+      <div className="flex items-center gap-2 text-xs text-[#64748B]">
+        <Link href="/contests" className="hover:text-[#0F4C5C]">مسابقات</Link>
+        <span>/</span>
+        <span className="text-[#0F172A] font-medium">{contest.title}</span>
+      </div>
+
+      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-4">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A]">
+            {contest.title}
+          </h1>
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#16A34A]/15 text-[#16A34A]">
+            {contest.status === "open" ? "باز" : "تکمیل‌شده"}
+          </span>
+        </div>
+        <p className="text-sm text-[#64748B]">{contest.description}</p>
+        <div className="flex items-center gap-2 text-sm font-bold text-[#F59E0B]">
+          <Award className="w-4 h-4" />
+          جایزه توافقی: {contest.prizeAmount.toLocaleString("fa-IR")} تومان (پرداخت مستقیم خارج از سامانه)
+        </div>
+      </div>
+
+      <ContestClient
+        contestId={contest.id}
+        status={contest.status}
+        winnerSubmissionId={contest.winnerSubmissionId}
+        isEmployer={user?.id === contest.employerId}
+        submissions={submissions}
+      />
+    </div>
+  );
+}

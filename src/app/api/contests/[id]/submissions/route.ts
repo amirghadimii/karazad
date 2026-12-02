@@ -1,0 +1,53 @@
+import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { contests, contestSubmissions } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json({ error: "لطفاً ابتدا وارد شوید." }, { status: 401 });
+  }
+
+  const { id: contestId } = await params;
+  const db = await getDb();
+  const [contest] = await db
+    .select()
+    .from(contests)
+    .where(eq(contests.id, contestId))
+    .limit(1);
+
+  if (!contest || contest.status !== "open") {
+    return NextResponse.json(
+      { error: "مسابقه باز نیست یا یافت نشد." },
+      { status: 404 }
+    );
+  }
+
+  const body = (await request.json()) as {
+    title?: string;
+    description?: string;
+    fileUrl?: string;
+  };
+
+  if (!body.title?.trim()) {
+    return NextResponse.json({ error: "عنوان اثر الزامی است." }, { status: 400 });
+  }
+
+  const id = crypto.randomUUID();
+  await db.insert(contestSubmissions).values({
+    id,
+    contestId,
+    freelancerId: user.id,
+    title: body.title.trim(),
+    description: body.description?.trim() || "",
+    fileUrl: body.fileUrl?.trim() || null,
+    createdAt: new Date().toISOString(),
+  });
+
+  return NextResponse.json({ id, ok: true }, { status: 201 });
+}
