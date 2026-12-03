@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { desc, eq, inArray, or } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -7,6 +8,7 @@ import { agreements, messages, projects, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { MessageSquare, ArrowLeft } from "lucide-react";
 import { getAvatarUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 
 export const dynamic = "force-dynamic";
 
@@ -109,9 +111,14 @@ export default async function MessagesInboxPage() {
             className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 flex items-center justify-between gap-4 hover:border-[var(--brand)] transition-colors shadow-editorial"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <img
+              <Image
                 src={getAvatarUrl(t.counterpartId)}
                 alt={t.counterpartName}
+                width={44}
+                height={44}
+                sizes="44px"
+                placeholder="blur"
+                blurDataURL={BLUR_DATA_URL}
                 className="w-11 h-11 rounded-full object-cover border border-[var(--border)] shrink-0"
               />
               <div className="space-y-1 min-w-0">

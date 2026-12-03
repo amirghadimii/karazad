@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { eq, count } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -9,6 +10,7 @@ import ProposalForm from "@/components/ProposalForm";
 import { Briefcase, Calendar, Tag } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl, getCategoryCoverUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 
 export const dynamic = "force-dynamic";
 
@@ -78,11 +80,18 @@ export default async function ProjectDetailPage({
       </div>
 
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 md:p-8 space-y-6 shadow-editorial">
-        <img
-          src={getCategoryCoverUrl(category?.slug || project.categoryId)}
-          alt={category?.name || project.title}
-          className="w-full h-48 object-cover rounded-[12px] border border-[var(--border)]"
-        />
+        <div className="relative w-full h-48 rounded-[12px] border border-[var(--border)] overflow-hidden">
+          <Image
+            src={getCategoryCoverUrl(category?.slug || project.categoryId)}
+            alt={category?.name || project.title}
+            fill
+            sizes="(max-width: 1000px) 100vw, 936px"
+            priority
+            placeholder="blur"
+            blurDataURL={BLUR_DATA_URL}
+            className="object-cover"
+          />
+        </div>
 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-3">
@@ -99,9 +108,14 @@ export default async function ProjectDetailPage({
                 </Link>
               )}
               <span className="inline-flex items-center gap-1.5">
-                <img
+                <Image
                   src={getAvatarUrl(employer?.id || project.employerId)}
                   alt={employer?.name || "کارفرما"}
+                  width={20}
+                  height={20}
+                  sizes="20px"
+                  placeholder="blur"
+                  blurDataURL={BLUR_DATA_URL}
                   className="w-5 h-5 rounded-full object-cover"
                 />
                 کارفرما: {employer?.name || "کاربر کارآزاد"}

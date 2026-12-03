@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -8,6 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import ServiceOrderButton from "@/components/ServiceOrderButton";
 import { Package, User, Tag } from "lucide-react";
 import { getCategoryCoverUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 
 export const dynamic = "force-dynamic";
 
@@ -63,11 +65,18 @@ export default async function ServiceDetailPage({
       </div>
 
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-8 space-y-5 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
-        <img
-          src={getCategoryCoverUrl(row.categorySlug)}
-          alt={row.categoryName || row.title}
-          className="w-full h-44 object-cover rounded-[12px] border border-[#E2E8F0]"
-        />
+        <div className="relative w-full h-44 rounded-[12px] border border-[#E2E8F0] overflow-hidden">
+          <Image
+            src={getCategoryCoverUrl(row.categorySlug)}
+            alt={row.categoryName || row.title}
+            fill
+            sizes="(max-width: 800px) 100vw, 736px"
+            priority
+            placeholder="blur"
+            blurDataURL={BLUR_DATA_URL}
+            className="object-cover"
+          />
+        </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
           {row.categoryName && (

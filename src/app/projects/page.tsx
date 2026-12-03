@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { and, desc, eq, isNull, like, or, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { projects, categories, users, proposals } from "@/db/schema";
 import { Briefcase, Clock, Search, ChevronRight, ChevronLeft } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl, getCategoryCoverUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 
 export const dynamic = "force-dynamic";
 
@@ -211,12 +213,17 @@ export default async function ProjectsPage({
                 className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col justify-between gap-4 h-full shadow-editorial"
               >
                 <div className="space-y-3">
-                  <img
-                    src={getCategoryCoverUrl(cat?.slug || proj.categoryId)}
-                    alt={cat?.name || proj.title}
-                    loading="lazy"
-                    className="w-full h-32 object-cover rounded-[12px] border border-[var(--border)]"
-                  />
+                  <div className="relative w-full h-32 rounded-[12px] border border-[var(--border)] overflow-hidden">
+                    <Image
+                      src={getCategoryCoverUrl(cat?.slug || proj.categoryId)}
+                      alt={cat?.name || proj.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      placeholder="blur"
+                      blurDataURL={BLUR_DATA_URL}
+                      className="object-cover"
+                    />
+                  </div>
 
                   <div className="flex items-start justify-between gap-2">
                     <Link
@@ -275,10 +282,14 @@ export default async function ProjectsPage({
 
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                      <img
+                      <Image
                         src={getAvatarUrl(proj.employerId)}
                         alt={proj.employerName || "کارفرما"}
-                        loading="lazy"
+                        width={24}
+                        height={24}
+                        sizes="24px"
+                        placeholder="blur"
+                        blurDataURL={BLUR_DATA_URL}
                         className="w-6 h-6 rounded-full object-cover border border-[var(--border)]"
                       />
                       <span>{proj.employerName || "کارفرما"}</span>

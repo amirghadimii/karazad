@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -7,6 +8,7 @@ import { projects, proposals, invitations, notifications, agreements } from "@/d
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 import LogoutButton from "@/components/LogoutButton";
 import { Bell, Briefcase, Mail, FileText, ShieldCheck, MessageSquare } from "lucide-react";
 
@@ -80,9 +82,14 @@ export default async function DashboardPage() {
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-8">
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial">
         <div className="flex items-center gap-4">
-          <img
+          <Image
             src={getAvatarUrl(user.id)}
             alt={user.name}
+            width={56}
+            height={56}
+            sizes="56px"
+            placeholder="blur"
+            blurDataURL={BLUR_DATA_URL}
             className="w-14 h-14 rounded-full object-cover border border-[var(--border)] shrink-0"
           />
           <div className="space-y-1">

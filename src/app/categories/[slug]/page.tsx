@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { and, desc, eq, isNull, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, services, users } from "@/db/schema";
 import { getAvatarUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 import { Briefcase, Clock, ArrowLeft, User, Star } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -243,9 +245,14 @@ export default async function CategoryLandingPage({
                 className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex items-center justify-between gap-3 hover:border-[#0F4C5C] transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <img
+                  <Image
                     src={getAvatarUrl(fl.id)}
                     alt={fl.name}
+                    width={40}
+                    height={40}
+                    sizes="40px"
+                    placeholder="blur"
+                    blurDataURL={BLUR_DATA_URL}
                     className="w-10 h-10 rounded-full object-cover border border-[#E2E8F0] shrink-0"
                   />
                   <div className="min-w-0">

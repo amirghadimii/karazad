@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -8,6 +9,7 @@ import { getCurrentUser } from "@/lib/auth";
 import ContestClient from "@/components/ContestClient";
 import { Award, Calendar, Clock } from "lucide-react";
 import { getCategoryCoverUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 
 export const dynamic = "force-dynamic";
 
@@ -72,11 +74,18 @@ export default async function ContestDetailPage({
       </div>
 
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-4">
-        <img
-          src={getCategoryCoverUrl(contest.categoryId)}
-          alt={contest.title}
-          className="w-full h-44 object-cover rounded-[10px] border border-[#E2E8F0]"
-        />
+        <div className="relative w-full h-44 rounded-[10px] border border-[#E2E8F0] overflow-hidden">
+          <Image
+            src={getCategoryCoverUrl(contest.categoryId)}
+            alt={contest.title}
+            fill
+            sizes="(max-width: 900px) 100vw, 852px"
+            priority
+            placeholder="blur"
+            blurDataURL={BLUR_DATA_URL}
+            className="object-cover"
+          />
+        </div>
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A]">
             {contest.title}

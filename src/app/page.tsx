@@ -1,9 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, users, proposals, services } from "@/db/schema";
 import HeroSearchForm from "@/components/HeroSearchForm";
 import { getAvatarUrl, getCategoryCoverUrl } from "@/lib/media";
+import { BLUR_DATA_URL } from "@/lib/image";
 import {
   Star,
   CheckCircle2,
@@ -139,9 +141,15 @@ export default async function HomePage() {
           <div className="lg:col-span-5 space-y-4">
             <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 shadow-editorial space-y-4">
               <div className="flex items-center gap-3">
-                <img
+                <Image
                   src={getAvatarUrl(featuredFreelancer?.id || "user-fl-2")}
                   alt={featuredFreelancer?.name || "مریم حسینی"}
+                  width={56}
+                  height={56}
+                  sizes="56px"
+                  priority
+                  placeholder="blur"
+                  blurDataURL={BLUR_DATA_URL}
                   className="w-14 h-14 rounded-full object-cover border border-[var(--border)] shrink-0"
                 />
                 <div className="min-w-0">
@@ -199,12 +207,17 @@ export default async function HomePage() {
                 href={`/categories/${cat.slug}`}
                 className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] overflow-hidden shadow-editorial hover:border-[var(--brand)] transition-colors flex flex-col"
               >
-                <img
-                  src={getCategoryCoverUrl(cat.slug)}
-                  alt={cat.name}
-                  loading="lazy"
-                  className="w-full h-28 object-cover"
-                />
+                <div className="relative w-full h-28 overflow-hidden">
+                  <Image
+                    src={getCategoryCoverUrl(cat.slug)}
+                    alt={cat.name}
+                    fill
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    placeholder="blur"
+                    blurDataURL={BLUR_DATA_URL}
+                    className="object-cover"
+                  />
+                </div>
                 <div className="p-4 space-y-1">
                   <h3 className="font-bold text-sm text-[var(--ink)]">{cat.name}</h3>
                   <p className="text-xs text-[var(--muted)] tabular-nums">
@@ -335,10 +348,14 @@ export default async function HomePage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
-                    <img
+                    <Image
                       src={getAvatarUrl(fl.id)}
                       alt={fl.name}
-                      loading="lazy"
+                      width={48}
+                      height={48}
+                      sizes="48px"
+                      placeholder="blur"
+                      blurDataURL={BLUR_DATA_URL}
                       className="w-12 h-12 rounded-full object-cover border border-[var(--border)] shrink-0"
                     />
                     <div className="min-w-0">
@@ -400,10 +417,14 @@ export default async function HomePage() {
       <section className="max-w-[1200px] mx-auto px-4 md:px-6">
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center shadow-editorial">
           <div className="md:col-span-4 flex justify-center">
-            <img
+            <Image
               src={getAvatarUrl("user-fl-2")}
               alt="مریم حسینی"
-              loading="lazy"
+              width={192}
+              height={192}
+              sizes="192px"
+              placeholder="blur"
+              blurDataURL={BLUR_DATA_URL}
               className="w-48 h-48 rounded-[20px] object-cover border border-[var(--border)]"
             />
           </div>
@@ -430,12 +451,17 @@ export default async function HomePage() {
       {/* §4.6 Employer & §4.7 Freelancer */}
       <section className="max-w-[1200px] mx-auto px-4 md:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] overflow-hidden shadow-editorial flex flex-col justify-between">
-          <img
-            src={getCategoryCoverUrl("dev-and-it")}
-            alt="برای کارفرماها"
-            loading="lazy"
-            className="w-full h-44 object-cover"
-          />
+          <div className="relative w-full h-44 overflow-hidden">
+            <Image
+              src={getCategoryCoverUrl("dev-and-it")}
+              alt="برای کارفرماها"
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              placeholder="blur"
+              blurDataURL={BLUR_DATA_URL}
+              className="object-cover"
+            />
+          </div>
           <div className="p-6 space-y-4">
             <h2 className="text-2xl font-bold text-[var(--ink)]">
               برای کارفرماها: پروژه خود را رایگان ثبت کنید
@@ -453,12 +479,17 @@ export default async function HomePage() {
         </div>
 
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] overflow-hidden shadow-editorial flex flex-col justify-between">
-          <img
-            src={getCategoryCoverUrl("design-and-creativity")}
-            alt="برای فریلنسرها"
-            loading="lazy"
-            className="w-full h-44 object-cover"
-          />
+          <div className="relative w-full h-44 overflow-hidden">
+            <Image
+              src={getCategoryCoverUrl("design-and-creativity")}
+              alt="برای فریلنسرها"
+              fill
+              sizes="(max-width: 768px) 100vw, 50vw"
+              placeholder="blur"
+              blurDataURL={BLUR_DATA_URL}
+              className="object-cover"
+            />
+          </div>
           <div className="p-6 space-y-4">
             <h2 className="text-2xl font-bold text-[var(--ink)]">
               برای فریلنسرها: ۱۰۰٪ درآمد مال خودتان است
@@ -498,19 +529,28 @@ export default async function HomePage() {
               href={`/services/${srv.id}`}
               className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] overflow-hidden shadow-editorial hover:border-[var(--brand)] transition-colors flex flex-col justify-between"
             >
-              <img
-                src={getCategoryCoverUrl(srv.categoryId)}
-                alt={srv.title}
-                loading="lazy"
-                className="w-full h-36 object-cover"
-              />
+              <div className="relative w-full h-36 overflow-hidden">
+                <Image
+                  src={getCategoryCoverUrl(srv.categoryId)}
+                  alt={srv.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  placeholder="blur"
+                  blurDataURL={BLUR_DATA_URL}
+                  className="object-cover"
+                />
+              </div>
               <div className="p-6 space-y-3">
                 <h3 className="font-bold text-base text-[var(--ink)]">{srv.title}</h3>
                 <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                  <img
+                  <Image
                     src={getAvatarUrl(srv.sellerId)}
                     alt={srv.sellerName || "فروشنده"}
-                    loading="lazy"
+                    width={24}
+                    height={24}
+                    sizes="24px"
+                    placeholder="blur"
+                    blurDataURL={BLUR_DATA_URL}
                     className="w-6 h-6 rounded-full object-cover"
                   />
                   <span>{srv.sellerName || "فریلنسر کارآزاد"}</span>
