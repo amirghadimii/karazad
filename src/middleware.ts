@@ -1,6 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE, verifyTokenAndLoadUser } from "@/lib/session";
 
-export function middleware(request: NextRequest) {
+function applySecurityHeaders(response: NextResponse, cspHeader: string) {
+  response.headers.set("Content-Security-Policy", cspHeader);
+  response.headers.set(
+    "Strict-Transport-Security",
+    "max-age=63072000; includeSubDomains; preload"
+  );
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=()"
+  );
+  return response;
+}
+
+export async function middleware(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const cspHeader = [
     "default-src 'self'",
@@ -15,6 +32,32 @@ export function middleware(request: NextRequest) {
     "frame-ancestors 'none'",
   ].join("; ");
 
+  const { pathname } = request.nextUrl;
+  const isAdminApi =
+    pathname === "/api/admin" || pathname.startsWith("/api/admin/");
+  const isAdminPage =
+    pathname === "/admin" || pathname.startsWith("/admin/");
+
+  if (isAdminApi || isAdminPage) {
+    const token = request.cookies.get(SESSION_COOKIE)?.value;
+    const user = token ? await verifyTokenAndLoadUser(token) : null;
+    if (!user || user.role !== "admin") {
+      if (isAdminApi) {
+        return applySecurityHeaders(
+          NextResponse.json(
+            { error: "دسترسی فقط برای مدیر مجاز است." },
+            { status: 403 }
+          ),
+          cspHeader
+        );
+      }
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/auth/login", request.url)),
+        cspHeader
+      );
+    }
+  }
+
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", cspHeader);
@@ -25,30 +68,11 @@ export function middleware(request: NextRequest) {
     },
   });
 
-  response.headers.set("Content-Security-Policy", cspHeader);
-  response.headers.set(
-    "Strict-Transport-Security",
-    "max-age=63072000; includeSubDomains; preload"
-  );
-  response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("X-Content-Type-Options", "nosniff");
-  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set(
-    "Permissions-Policy",
-    "camera=(), microphone=(), geolocation=()"
-  );
-
-  return response;
+  return applySecurityHeaders(response, cspHeader);
 }
 
 export const config = {
   matcher: [
-    {
-      source: "/((?!_next/static|_next/image|favicon.ico|icon.svg|avatars/|covers/|fonts/).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
-    },
+    "/((?!_next/static|_next/image|favicon.ico|icon.svg|avatars/|covers/|fonts/).*)",
   ],
 };
