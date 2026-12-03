@@ -23,7 +23,7 @@ export default async function RootLayout({
 
         <main className="flex-1">{children}</main>
 
-        <footer className="bg-[var(--dark-band)] text-[#E7E0D4]">
+        <footer className="bg-[var(--dark-band)] text-[#E7E0D4] pb-20 md:pb-0">
           <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-sm">
             <div className="space-y-3">
               <div className="font-extrabold text-lg text-white">کارآزاد</div>
@@ -78,6 +78,15 @@ export default async function RootLayout({
             © ۱۴۰۵ کارآزاد — تمامی حقوق محفوظ است. کار را آزادانه انجام بده، بدون درصد معامله.
           </div>
         </footer>
+
+        <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--surface)]/95 backdrop-blur-sm border-t border-[var(--border)] p-3">
+          <Link
+            href="/new-project"
+            className="w-full h-11 rounded-[8px] bg-[var(--brand)] text-white text-sm font-bold inline-flex items-center justify-center"
+          >
+            ثبت پروژه رایگان — بدون درصد
+          </Link>
+        </div>
       </body>
     </html>
   );

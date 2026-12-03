@@ -153,7 +153,7 @@ export default function WorkspaceClient({
           )}
         </div>
 
-        {!isLocked && (
+        {!isLocked ? (
           <form onSubmit={sendMessage} className="space-y-2.5">
             <input
               type="text"
@@ -169,18 +169,22 @@ export default function WorkspaceClient({
                 value={msgFile}
                 onChange={(e) => setMsgFile(e.target.value)}
                 placeholder="لینک فایل ضمیمه (اختیاری)"
-                className="flex-1 h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--paper)] text-xs focus:outline-none focus:border-[var(--brand)]"
+                className="flex-1 min-w-0 h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--paper)] text-xs focus:outline-none focus:border-[var(--brand)]"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="h-10 px-4 rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1.5"
+                className="h-10 px-4 rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
                 ارسال
               </button>
             </div>
           </form>
+        ) : (
+          <div className="p-3 rounded-[8px] bg-[var(--surface-muted)] border border-[var(--border)] text-xs text-[var(--muted)]">
+            ارسال پیام جدید به‌دلیل وضعیت «{projectStatus === "disputed" ? "مورد اختلاف" : "تکمیل‌شده"}» قفل شده است.
+          </div>
         )}
       </section>
 
