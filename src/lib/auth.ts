@@ -4,13 +4,21 @@ import { getDb } from "@/db";
 import { users } from "@/db/schema";
 
 const SESSION_COOKIE = "karazad_session";
-const SECRET = process.env.SESSION_SECRET || "karazad-dev-secret-change-in-prod-2026";
+
+function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (!secret) {
+    throw new Error("SESSION_SECRET environment variable is required.");
+  }
+  return secret;
+}
 
 async function sign(payload: string): Promise<string> {
+  const secret = getSessionSecret();
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    enc.encode(SECRET),
+    enc.encode(secret),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
@@ -60,7 +68,10 @@ export async function getCurrentUser() {
       return null;
     }
     return user;
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.message.includes("SESSION_SECRET")) {
+      throw err;
+    }
     return null;
   }
 }
