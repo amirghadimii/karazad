@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { contests, contestSubmissions } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { isSafeAttachmentUrl } from "@/lib/upload";
 
 export async function POST(
   request: Request,
@@ -53,6 +54,9 @@ export async function POST(
 
   if (!body.title?.trim()) {
     return NextResponse.json({ error: "عنوان اثر الزامی است." }, { status: 400 });
+  }
+  if (body.fileUrl && !isSafeAttachmentUrl(body.fileUrl)) {
+    return NextResponse.json({ error: "آدرس فایل اثر نامعتبر است." }, { status: 400 });
   }
 
   const id = crypto.randomUUID();

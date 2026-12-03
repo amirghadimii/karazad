@@ -4,6 +4,7 @@ export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  mobile: text("mobile"),
   passwordHash: text("password_hash").notNull(),
   role: text("role").notNull().default("freelancer"), // employer | freelancer | admin
   isBlocked: integer("is_blocked").notNull().default(0),
@@ -171,4 +172,20 @@ export const rateLimits = sqliteTable("rate_limits", {
   key: text("key").primaryKey(),
   count: integer("count").notNull().default(0),
   resetAt: integer("reset_at").notNull(),
+});
+
+export const uploads = sqliteTable("uploads", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull(),
+  filename: text("filename").notNull(),
+  mimeType: text("mime_type").notNull(),
+  size: integer("size").notNull(),
+  createdAt: text("created_at").notNull(),
+});
+
+export const uploadChunks = sqliteTable("upload_chunks", {
+  id: text("id").primaryKey(),
+  uploadId: text("upload_id").notNull(),
+  chunkIndex: integer("chunk_index").notNull(),
+  data: text("data").notNull(),
 });

@@ -11,6 +11,7 @@ import {
   consumeRateLimit,
   getClientIp,
 } from "@/lib/rate-limit";
+import { normalizeDigits } from "@/lib/upload";
 
 export async function POST(request: Request) {
   try {
@@ -30,18 +31,27 @@ export async function POST(request: Request) {
     const body = (await request.json()) as {
       name?: string;
       email?: string;
+      mobile?: string;
       password?: string;
       role?: string;
     };
     const name = body.name?.trim();
     const email = body.email?.trim().toLowerCase();
+    const mobile = normalizeDigits(body.mobile?.trim() || "");
     const password = body.password;
     const role = body.role === "employer" ? "employer" : "freelancer";
 
-    if (!name || !email || !password) {
+    if (!name || !email || !password || !mobile) {
       await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
-        { error: "نام، ایمیل و رمز عبور الزامی است." },
+        { error: "نام، ایمیل، شماره موبایل و رمز عبور الزامی است." },
+        { status: 400 }
+      );
+    }
+    if (!/^09\d{9}$/.test(mobile)) {
+      await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
+      return NextResponse.json(
+        { error: "شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد (مثلاً 09123456789)." },
         { status: 400 }
       );
     }
@@ -74,6 +84,7 @@ export async function POST(request: Request) {
       id,
       name,
       email,
+      mobile,
       passwordHash,
       role,
       isBlocked: 0,

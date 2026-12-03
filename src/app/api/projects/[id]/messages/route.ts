@@ -4,6 +4,7 @@ import { messages } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectAccess } from "@/lib/project-auth";
 import { enforceActionRateLimit } from "@/lib/rate-limit";
+import { isSafeAttachmentUrl } from "@/lib/upload";
 
 export async function GET(
   _request: Request,
@@ -62,6 +63,9 @@ export async function POST(
   const body = (await request.json()) as { body?: string; attachmentUrl?: string };
   if (!body.body?.trim()) {
     return NextResponse.json({ error: "متن پیام الزامی است." }, { status: 400 });
+  }
+  if (body.attachmentUrl && !isSafeAttachmentUrl(body.attachmentUrl)) {
+    return NextResponse.json({ error: "آدرس فایل پیوست نامعتبر است." }, { status: 400 });
   }
 
   const id = crypto.randomUUID();

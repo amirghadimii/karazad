@@ -4,6 +4,7 @@ import { deliveries, projects } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectAccess } from "@/lib/project-auth";
 import { enforceActionRateLimit } from "@/lib/rate-limit";
+import { isSafeAttachmentUrl } from "@/lib/upload";
 
 export async function POST(
   request: Request,
@@ -40,6 +41,9 @@ export async function POST(
   const body = (await request.json()) as { fileUrl?: string; note?: string };
   if (!body.note?.trim()) {
     return NextResponse.json({ error: "توضیح تحویل الزامی است." }, { status: 400 });
+  }
+  if (body.fileUrl && !isSafeAttachmentUrl(body.fileUrl)) {
+    return NextResponse.json({ error: "آدرس فایل تحویل نامعتبر است." }, { status: 400 });
   }
 
   const id = crypto.randomUUID();
