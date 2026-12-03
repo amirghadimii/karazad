@@ -166,3 +166,9 @@ export const invitations = sqliteTable("invitations", {
   status: text("status").notNull().default("pending"), // pending | accepted | rejected
   createdAt: text("created_at").notNull(),
 });
+
+export const rateLimits = sqliteTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  resetAt: integer("reset_at").notNull(),
+});

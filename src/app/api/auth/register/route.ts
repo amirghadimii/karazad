@@ -4,9 +4,29 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users } from "@/db/schema";
 import { createSessionCookie } from "@/lib/auth";
+import {
+  AUTH_LIMIT,
+  AUTH_WINDOW_MS,
+  checkRateLimit,
+  consumeRateLimit,
+  getClientIp,
+} from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rateKey = `auth:${ip}`;
+    const gate = await checkRateLimit(rateKey, AUTH_LIMIT);
+    if (!gate.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً ۱۵ دقیقه دیگر دوباره تلاش کنید.",
+        },
+        { status: 429, headers: { "Retry-After": String(gate.retryAfterSec) } }
+      );
+    }
+
     const body = (await request.json()) as {
       name?: string;
       email?: string;
@@ -19,12 +39,14 @@ export async function POST(request: Request) {
     const role = body.role === "employer" ? "employer" : "freelancer";
 
     if (!name || !email || !password) {
+      await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
         { error: "نام، ایمیل و رمز عبور الزامی است." },
         { status: 400 }
       );
     }
     if (password.length < 8) {
+      await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
         { error: "رمز عبور باید حداقل ۸ کاراکتر باشد." },
         { status: 400 }
@@ -39,6 +61,7 @@ export async function POST(request: Request) {
       .limit(1);
 
     if (existing) {
+      await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
         { error: "این ایمیل قبلاً ثبت شده است." },
         { status: 409 }

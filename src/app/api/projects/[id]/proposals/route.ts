@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { projects, proposals, notifications } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { enforceActionRateLimit } from "@/lib/rate-limit";
 
 export async function POST(
   request: Request,
@@ -12,6 +13,8 @@ export async function POST(
   if (!user) {
     return NextResponse.json({ error: "لطفاً ابتدا وارد شوید." }, { status: 401 });
   }
+  const limited = await enforceActionRateLimit(user.id);
+  if (limited) return limited;
 
   const { id: projectId } = await params;
   const body = (await request.json()) as {

@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { messages } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectAccess } from "@/lib/project-auth";
+import { enforceActionRateLimit } from "@/lib/rate-limit";
 
 export async function GET(
   _request: Request,
@@ -38,6 +39,8 @@ export async function POST(
   if (!user) {
     return NextResponse.json({ error: "لطفاً ابتدا وارد شوید." }, { status: 401 });
   }
+  const limited = await enforceActionRateLimit(user.id);
+  if (limited) return limited;
   const { id: projectId } = await params;
   const { db, project, isParty } = await getProjectAccess(projectId, user.id);
   if (!project) {
