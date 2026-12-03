@@ -53,7 +53,7 @@ export default function SignupPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-6 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-6 shadow-editorial">
         <div className="space-y-1">
           <h1 className="text-xl font-bold text-[#0F172A]">ثبت‌نام در کارآزاد</h1>
           <p className="text-sm text-[#64748B]">
@@ -174,7 +174,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm hover:opacity-95 disabled:opacity-50"
+            className="w-full h-11 rounded-[8px] bg-[var(--brand)] text-white font-bold text-sm hover:opacity-95 disabled:opacity-50"
           >
             {loading ? "در حال ثبت‌نام..." : "ثبت‌نام"}
           </button>

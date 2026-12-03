@@ -82,7 +82,7 @@ export default function NewProjectForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-5 shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+      className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-5 shadow-editorial"
     >
       <div className="space-y-1.5">
         <label className="block text-sm font-medium text-[#0F172A]">
@@ -194,9 +194,9 @@ export default function NewProjectForm({
       <button
         type="submit"
         disabled={loading}
-        className="h-11 px-6 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm hover:opacity-95 disabled:opacity-50"
+        className="h-11 px-6 rounded-[8px] bg-[var(--brand)] text-white font-bold text-sm hover:opacity-95 disabled:opacity-50"
       >
-        {loading ? "در حال ثبت..." : "انتشار پروژه"}
+        {loading ? "در حال ثبت..." : "انتشار پروژه — بدون درصد"}
       </button>
     </form>
   );

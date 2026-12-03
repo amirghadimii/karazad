@@ -69,31 +69,59 @@ export default async function FreelancerDetailPage({
         <span className="text-[var(--ink)] font-medium">{freelancer.name}</span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <aside className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-5 h-fit shadow-editorial">
-          <div className="flex items-center gap-4">
-            <img
-              src={getAvatarUrl(freelancer.id)}
-              alt={freelancer.name}
-              className="w-16 h-16 rounded-full object-cover border border-[var(--border)] shrink-0"
-            />
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-1.5">
-                <h1 className="text-xl font-extrabold text-[var(--ink)] truncate">
-                  {freelancer.name}
-                </h1>
-                <CheckCircle2 className="w-4 h-4 text-[var(--accent-interactive)] shrink-0" />
-              </div>
-              <p className="text-xs text-[var(--muted)] truncate">
-                {freelancer.title || "فریلنسر کارآزاد"}
-              </p>
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial">
+        <div className="flex items-center gap-4">
+          <img
+            src={getAvatarUrl(freelancer.id)}
+            alt={freelancer.name}
+            className="w-24 h-24 rounded-[16px] object-cover border border-[var(--border)] shrink-0"
+          />
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-extrabold text-[var(--ink)]">
+                {freelancer.name}
+              </h1>
+              <CheckCircle2 className="w-5 h-5 text-[var(--accent-interactive)] shrink-0" />
               {freelancer.ratingAvg >= 4.9 && (
-                <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--amber)]/15 text-[#92400E]">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--amber)]/15 text-[#92400E]">
                   فریلنسر برتر
                 </span>
               )}
             </div>
+            <p className="text-sm text-[var(--muted)]">
+              {freelancer.title || "فریلنسر کارآزاد"}
+            </p>
+            <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)] tabular-nums">
+              <span className="inline-flex items-center gap-1 font-bold text-[var(--ink)]">
+                <Star className="w-4 h-4 fill-current text-[var(--amber)]" />
+                {freelancer.ratingAvg.toLocaleString("fa-IR")} (
+                {freelancer.ratingCount.toLocaleString("fa-IR")} نظر)
+              </span>
+              {freelancer.city && (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5" />
+                  {freelancer.city}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-[var(--accent-interactive)]" />
+                میانگین پاسخ: کمتر از ۲ ساعت
+              </span>
+            </div>
           </div>
+        </div>
+        <Link
+          href="/new-project"
+          className="h-11 px-6 rounded-[8px] bg-[var(--brand)] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:opacity-95 shrink-0"
+        >
+          <Send className="w-4 h-4" />
+          دعوت به پروژه
+        </Link>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <aside className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-5 h-fit shadow-editorial">
+          <h2 className="font-bold text-base text-[var(--ink)]">آمار و اطلاعات</h2>
 
           <div className="space-y-2.5 pt-3 border-t border-[var(--border)] text-sm tabular-nums">
             <div className="flex items-center justify-between">

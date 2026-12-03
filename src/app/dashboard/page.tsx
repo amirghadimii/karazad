@@ -6,8 +6,9 @@ import { getDb } from "@/db";
 import { projects, proposals, invitations, notifications, agreements } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectStatusLabel } from "@/lib/status";
+import { getAvatarUrl } from "@/lib/media";
 import LogoutButton from "@/components/LogoutButton";
-import { Bell, Briefcase, Mail, FileText, ShieldCheck } from "lucide-react";
+import { Bell, Briefcase, Mail, FileText, ShieldCheck, MessageSquare } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -76,27 +77,41 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-8">
-      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
-        <div className="space-y-1">
-          <h1 className="text-xl md:text-2xl font-extrabold text-[#0F172A]">
-            سلام، {user.name}
-          </h1>
-          <p className="text-xs text-[#64748B]">
-            نقش:{" "}
-            {user.role === "admin"
-              ? "مدیر سامانه"
-              : user.role === "employer"
-              ? "کارفرما"
-              : "فریلنسر"}{" "}
-            — {user.email}
-          </p>
+    <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-8">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial">
+        <div className="flex items-center gap-4">
+          <img
+            src={getAvatarUrl(user.id)}
+            alt={user.name}
+            className="w-14 h-14 rounded-full object-cover border border-[var(--border)] shrink-0"
+          />
+          <div className="space-y-1">
+            <h1 className="text-xl md:text-2xl font-extrabold text-[var(--ink)]">
+              سلام، {user.name}
+            </h1>
+            <p className="text-xs text-[var(--muted)]">
+              نقش:{" "}
+              {user.role === "admin"
+                ? "مدیر سامانه"
+                : user.role === "employer"
+                ? "کارفرما"
+                : "فریلنسر"}{" "}
+              — <bdi dir="ltr">{user.email}</bdi>
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/messages"
+            className="h-10 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] inline-flex items-center gap-1.5 hover:bg-[var(--surface-muted)]"
+          >
+            <MessageSquare className="w-4 h-4 text-[var(--brand)]" />
+            صندوق پیام‌ها
+          </Link>
           {user.role === "admin" && (
             <Link
               href="/admin"
-              className="h-10 px-4 rounded-[10px] bg-[#0F4C5C] text-white text-xs font-bold inline-flex items-center gap-1.5"
+              className="h-10 px-4 rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1.5"
             >
               <ShieldCheck className="w-4 h-4" />
               پنل مدیر
@@ -105,7 +120,7 @@ export default async function DashboardPage() {
           {user.role === "employer" && (
             <Link
               href="/new-project"
-              className="h-10 px-4 rounded-[10px] bg-[#0F4C5C] text-white text-xs font-bold inline-flex items-center justify-center"
+              className="h-10 px-4 rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center justify-center"
             >
               ثبت پروژه جدید
             </Link>
@@ -116,58 +131,79 @@ export default async function DashboardPage() {
 
       {user.role === "employer" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
-            <h2 className="font-bold text-base flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-[#0F4C5C]" />
+          <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+            <h2 className="font-bold text-base flex items-center gap-2 text-[var(--ink)]">
+              <Briefcase className="w-4 h-4 text-[var(--brand)]" />
               پروژه‌های من ({myProjects.length.toLocaleString("fa-IR")})
             </h2>
             {myProjects.length === 0 ? (
-              <p className="text-xs text-[#64748B]">هنوز پروژه‌ای ثبت نکرده‌اید.</p>
+              <div className="p-6 rounded-[12px] bg-[var(--surface-muted)] text-center space-y-3">
+                <Briefcase className="w-7 h-7 text-[var(--brand)] mx-auto" />
+                <p className="text-xs text-[var(--muted)]">هنوز پروژه‌ای ثبت نکرده‌اید.</p>
+                <Link
+                  href="/new-project"
+                  className="inline-flex h-9 px-4 items-center justify-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
+                >
+                  ثبت اولین پروژه
+                </Link>
+              </div>
             ) : (
               <div className="space-y-3">
                 {myProjects.slice(0, 6).map((p) => (
                   <div
                     key={p.id}
-                    className="p-3 rounded-[10px] border border-[#E2E8F0] flex items-center justify-between gap-2"
+                    className="p-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] flex items-center justify-between gap-2"
                   >
                     <Link
                       href={`/projects/${p.id}`}
-                      className="text-sm font-medium text-[#0F172A] hover:text-[#0F4C5C] truncate"
+                      className="text-sm font-medium text-[var(--ink)] hover:text-[var(--brand)] truncate"
                     >
                       {p.title}
                     </Link>
-                    <span className="shrink-0 px-2 py-0.5 rounded-full text-xs font-bold bg-[#F8FAFC] border border-[#E2E8F0]">
-                      {getProjectStatusLabel(p.status)}
-                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Link
+                        href={`/projects/${p.id}/proposals`}
+                        className="text-[11px] font-bold text-[var(--brand)] hover:underline"
+                      >
+                        پیشنهادها
+                      </Link>
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--surface)] border border-[var(--border)]">
+                        {getProjectStatusLabel(p.status)}
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </section>
 
-          <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
-            <h2 className="font-bold text-base flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#14B8A6]" />
+          <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+            <h2 className="font-bold text-base flex items-center gap-2 text-[var(--ink)]">
+              <FileText className="w-4 h-4 text-[var(--accent-interactive)]" />
               پیشنهادهای دریافتی ({receivedProposals.length.toLocaleString("fa-IR")})
             </h2>
             {receivedProposals.length === 0 ? (
-              <p className="text-xs text-[#64748B]">هنوز پیشنهادی دریافت نشده است.</p>
+              <div className="p-6 rounded-[12px] bg-[var(--surface-muted)] text-center space-y-2">
+                <FileText className="w-7 h-7 text-[var(--accent-interactive)] mx-auto" />
+                <p className="text-xs text-[var(--muted)]">هنوز پیشنهادی دریافت نشده است.</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {receivedProposals.slice(0, 6).map((prop) => (
-                  <div
+                  <Link
                     key={prop.id}
-                    className="p-3 rounded-[10px] border border-[#E2E8F0] space-y-1"
+                    href={`/projects/${prop.projectId}/proposals`}
+                    className="block p-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] space-y-1 hover:border-[var(--brand)]"
                   >
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#0F4C5C]">
-                        {prop.amount.toLocaleString("fa-IR")} تومان —{" "}
+                    <div className="flex items-center justify-between text-xs tabular-nums">
+                      <span className="font-bold text-[var(--brand)]">
+                        {prop.amount.toLocaleString("fa-IR")} تومان (بدون درصد) —{" "}
                         {prop.durationDays.toLocaleString("fa-IR")} روز
                       </span>
-                      <span className="text-[#64748B]">{prop.status}</span>
+                      <span className="text-[var(--muted)]">{prop.status}</span>
                     </div>
-                    <p className="text-xs text-[#64748B] line-clamp-1">{prop.message}</p>
-                  </div>
+                    <p className="text-xs text-[var(--muted)] line-clamp-1">{prop.message}</p>
+                  </Link>
                 ))}
               </div>
             )}
@@ -177,54 +213,66 @@ export default async function DashboardPage() {
 
       {user.role === "freelancer" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
-            <h2 className="font-bold text-base flex items-center gap-2">
-              <FileText className="w-4 h-4 text-[#0F4C5C]" />
+          <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+            <h2 className="font-bold text-base flex items-center gap-2 text-[var(--ink)]">
+              <FileText className="w-4 h-4 text-[var(--brand)]" />
               پیشنهادهای ارسالی من ({myProposals.length.toLocaleString("fa-IR")})
             </h2>
             {myProposals.length === 0 ? (
-              <p className="text-xs text-[#64748B]">هنوز پیشنهادی ارسال نکرده‌اید.</p>
+              <div className="p-6 rounded-[12px] bg-[var(--surface-muted)] text-center space-y-3">
+                <FileText className="w-7 h-7 text-[var(--brand)] mx-auto" />
+                <p className="text-xs text-[var(--muted)]">هنوز پیشنهادی ارسال نکرده‌اید.</p>
+                <Link
+                  href="/projects"
+                  className="inline-flex h-9 px-4 items-center justify-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
+                >
+                  مشاهده پروژه‌های باز
+                </Link>
+              </div>
             ) : (
               <div className="space-y-3">
                 {myProposals.slice(0, 6).map((prop) => (
                   <div
                     key={prop.id}
-                    className="p-3 rounded-[10px] border border-[#E2E8F0] flex items-center justify-between text-xs"
+                    className="p-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] flex items-center justify-between text-xs tabular-nums"
                   >
                     <Link
                       href={`/projects/${prop.projectId}`}
-                      className="font-medium text-[#0F172A] hover:text-[#0F4C5C]"
+                      className="font-medium text-[var(--ink)] hover:text-[var(--brand)]"
                     >
-                      مبلغ: {prop.amount.toLocaleString("fa-IR")} تومان
+                      مبلغ: {prop.amount.toLocaleString("fa-IR")} تومان — بدون درصد
                     </Link>
-                    <span className="text-[#64748B]">{prop.status}</span>
+                    <span className="text-[var(--muted)]">{prop.status}</span>
                   </div>
                 ))}
               </div>
             )}
           </section>
 
-          <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
-            <h2 className="font-bold text-base flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-[#14B8A6]" />
+          <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+            <h2 className="font-bold text-base flex items-center gap-2 text-[var(--ink)]">
+              <Briefcase className="w-4 h-4 text-[var(--accent-interactive)]" />
               توافق‌های من ({myAgreements.length.toLocaleString("fa-IR")})
             </h2>
             {myAgreements.length === 0 ? (
-              <p className="text-xs text-[#64748B]">توافقی ثبت نشده است.</p>
+              <div className="p-6 rounded-[12px] bg-[var(--surface-muted)] text-center space-y-2">
+                <Briefcase className="w-7 h-7 text-[var(--accent-interactive)] mx-auto" />
+                <p className="text-xs text-[var(--muted)]">توافقی ثبت نشده است.</p>
+              </div>
             ) : (
               <div className="space-y-3">
                 {myAgreements.map((agr) => (
                   <div
                     key={agr.id}
-                    className="p-3 rounded-[10px] border border-[#E2E8F0] flex items-center justify-between text-xs"
+                    className="p-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] flex items-center justify-between text-xs tabular-nums"
                   >
                     <Link
-                      href={`/projects/${agr.projectId}`}
-                      className="font-medium text-[#0F4C5C]"
+                      href={`/workspace/${agr.projectId}`}
+                      className="font-bold text-[var(--brand)] hover:underline"
                     >
-                      توافق: {agr.agreedAmount.toLocaleString("fa-IR")} تومان
+                      ورود به میزکار: {agr.agreedAmount.toLocaleString("fa-IR")} تومان (بدون درصد)
                     </Link>
-                    <span className="text-[#64748B]">{agr.status}</span>
+                    <span className="text-[var(--muted)]">{agr.status}</span>
                   </div>
                 ))}
               </div>
@@ -234,17 +282,20 @@ export default async function DashboardPage() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
-          <h2 className="font-bold text-base flex items-center gap-2">
-            <Mail className="w-4 h-4 text-[#0F4C5C]" />
+        <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+          <h2 className="font-bold text-base flex items-center gap-2 text-[var(--ink)]">
+            <Mail className="w-4 h-4 text-[var(--brand)]" />
             دعوت‌ها ({myInvitations.length.toLocaleString("fa-IR")})
           </h2>
           {myInvitations.length === 0 ? (
-            <p className="text-xs text-[#64748B]">دعوتی وجود ندارد.</p>
+            <div className="p-6 rounded-[12px] bg-[var(--surface-muted)] text-center space-y-2">
+              <Mail className="w-6 h-6 text-[var(--muted)] mx-auto" />
+              <p className="text-xs text-[var(--muted)]">دعوتی وجود ندارد.</p>
+            </div>
           ) : (
             <div className="space-y-2">
               {myInvitations.map((inv) => (
-                <div key={inv.id} className="p-3 rounded-[10px] border border-[#E2E8F0] text-xs">
+                <div key={inv.id} className="p-3 rounded-[10px] border border-[var(--border)] text-xs">
                   {inv.message}
                 </div>
               ))}
@@ -252,19 +303,22 @@ export default async function DashboardPage() {
           )}
         </section>
 
-        <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
-          <h2 className="font-bold text-base flex items-center gap-2">
-            <Bell className="w-4 h-4 text-[#F59E0B]" />
+        <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+          <h2 className="font-bold text-base flex items-center gap-2 text-[var(--ink)]">
+            <Bell className="w-4 h-4 text-[var(--amber)]" />
             اعلان‌ها ({myNotifications.length.toLocaleString("fa-IR")})
           </h2>
           {myNotifications.length === 0 ? (
-            <p className="text-xs text-[#64748B]">اعلان جدیدی ندارید.</p>
+            <div className="p-6 rounded-[12px] bg-[var(--surface-muted)] text-center space-y-2">
+              <Bell className="w-6 h-6 text-[var(--muted)] mx-auto" />
+              <p className="text-xs text-[var(--muted)]">اعلان جدیدی ندارید.</p>
+            </div>
           ) : (
             <div className="space-y-2">
               {myNotifications.slice(0, 6).map((n) => (
-                <div key={n.id} className="p-3 rounded-[10px] border border-[#E2E8F0] space-y-1">
-                  <div className="font-bold text-xs text-[#0F172A]">{n.title}</div>
-                  <div className="text-xs text-[#64748B]">{n.body}</div>
+                <div key={n.id} className="p-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] space-y-1">
+                  <div className="font-bold text-xs text-[var(--ink)]">{n.title}</div>
+                  <div className="text-xs text-[var(--muted)]">{n.body}</div>
                 </div>
               ))}
             </div>

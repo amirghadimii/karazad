@@ -58,28 +58,28 @@ export default async function WorkspacePage({
   ]);
 
   return (
-    <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-8 space-y-6">
-      <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-10 space-y-6">
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg md:text-xl font-extrabold text-[#0F172A]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-lg md:text-xl font-extrabold text-[var(--ink)]">
               میزکار: {project.title}
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#0F4C5C]/10 text-[#0F4C5C]">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--brand)]/10 text-[var(--brand)]">
               {getProjectStatusLabel(project.status)}
             </span>
           </div>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-[var(--muted)] tabular-nums">
             مبلغ توافقی:{" "}
             {agreement
-              ? `${agreement.agreedAmount.toLocaleString("fa-IR")} تومان`
-              : "توافقی"}{" "}
-            — تسویه خارج از سامانه و بین طرفین
+              ? `${agreement.agreedAmount.toLocaleString("fa-IR")} تومان (بدون درصد)`
+              : "توافقی (بدون درصد)"}{" "}
+            — اینجا پرداختی انجام نمی‌شود؛ تسویه مستقیم بین طرفین است.
           </p>
         </div>
         <Link
           href="/dashboard"
-          className="h-9 px-4 rounded-[8px] border border-[#E2E8F0] text-xs font-medium inline-flex items-center"
+          className="h-10 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center hover:bg-[var(--surface-muted)]"
         >
           بازگشت به داشبورد
         </Link>

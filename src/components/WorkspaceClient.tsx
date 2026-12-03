@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Send, PackageCheck, RotateCcw, CheckCircle2 } from "lucide-react";
+import { Send, PackageCheck, RotateCcw, CheckCircle2, MessageSquare } from "lucide-react";
 
 interface Msg {
   id: string;
@@ -122,21 +122,24 @@ export default function WorkspaceClient({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
-        <h2 className="font-bold text-base text-[#0F172A]">گفتگو و فایل‌ها</h2>
-        <div className="space-y-3 max-h-80 overflow-y-auto p-2 bg-[#F8FAFC] rounded-[10px]">
+      <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+        <h2 className="font-bold text-base text-[var(--ink)]">گفتگو و فایل‌ها</h2>
+        <div className="space-y-3 max-h-80 overflow-y-auto p-3 bg-[var(--surface-muted)] rounded-[12px]">
           {initialMessages.length === 0 ? (
-            <p className="text-xs text-[#64748B] text-center py-4">
-              هنوز پیامی ارسال نشده است.
-            </p>
+            <div className="text-center py-6 space-y-2">
+              <MessageSquare className="w-6 h-6 text-[var(--muted)] mx-auto" />
+              <p className="text-xs text-[var(--muted)]">
+                هنوز پیامی ارسال نشده است. اولین پیام را بنویسید.
+              </p>
+            </div>
           ) : (
             initialMessages.map((m) => (
               <div
                 key={m.id}
-                className={`p-3 rounded-[10px] text-xs space-y-1 ${
+                className={`p-3 rounded-[12px] text-xs space-y-1 ${
                   m.senderId === currentUserId
-                    ? "bg-[#0F4C5C] text-white mr-6"
-                    : "bg-white border border-[#E2E8F0] text-[#0F172A] ml-6"
+                    ? "bg-[var(--brand)] text-white me-6"
+                    : "bg-[var(--surface)] border border-[var(--border)] text-[var(--ink)] ms-6"
                 }`}
               >
                 <p>{m.body}</p>
@@ -151,13 +154,13 @@ export default function WorkspaceClient({
         </div>
 
         {!isLocked && (
-          <form onSubmit={sendMessage} className="space-y-2">
+          <form onSubmit={sendMessage} className="space-y-2.5">
             <input
               type="text"
               value={msgText}
               onChange={(e) => setMsgText(e.target.value)}
               placeholder="پیام خود را بنویسید..."
-              className="w-full h-10 px-3 rounded-[10px] border border-[#E2E8F0] text-sm"
+              className="w-full h-11 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--paper)] text-sm focus:outline-none focus:border-[var(--brand)]"
             />
             <div className="flex gap-2">
               <input
@@ -166,12 +169,12 @@ export default function WorkspaceClient({
                 value={msgFile}
                 onChange={(e) => setMsgFile(e.target.value)}
                 placeholder="لینک فایل ضمیمه (اختیاری)"
-                className="flex-1 h-10 px-3 rounded-[10px] border border-[#E2E8F0] text-xs"
+                className="flex-1 h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--paper)] text-xs focus:outline-none focus:border-[var(--brand)]"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="h-10 px-4 rounded-[10px] bg-[#0F4C5C] text-white text-xs font-bold inline-flex items-center gap-1"
+                className="h-10 px-4 rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 ارسال
@@ -181,34 +184,37 @@ export default function WorkspaceClient({
         )}
       </section>
 
-      <section className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 space-y-4">
+      <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
         <div className="flex items-center justify-between">
-          <h2 className="font-bold text-base text-[#0F172A]">
+          <h2 className="font-bold text-base text-[var(--ink)] tabular-nums">
             تحویل‌ها و اصلاح ({revisionCount.toLocaleString("fa-IR")} از ۳ دور اصلاح)
           </h2>
         </div>
 
         {feedback && (
-          <div className="p-3 rounded-[10px] bg-[#0F4C5C]/10 text-[#0F4C5C] text-xs font-medium">
+          <div className="p-3 rounded-[8px] bg-[var(--brand)]/10 text-[var(--brand)] text-xs font-medium">
             {feedback}
           </div>
         )}
 
         <div className="space-y-3">
           {initialDeliveries.length === 0 ? (
-            <p className="text-xs text-[#64748B]">هنوز تحویلی ثبت نشده است.</p>
+            <div className="p-6 rounded-[12px] bg-[var(--surface-muted)] text-center space-y-2">
+              <PackageCheck className="w-6 h-6 text-[var(--muted)] mx-auto" />
+              <p className="text-xs text-[var(--muted)]">هنوز تحویلی ثبت نشده است.</p>
+            </div>
           ) : (
             initialDeliveries.map((d, idx) => (
               <div
                 key={d.id}
-                className="p-4 rounded-[10px] border border-[#E2E8F0] space-y-2"
+                className="p-4 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] space-y-2"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#0F4C5C] inline-flex items-center gap-1">
+                  <span className="font-bold text-[var(--brand)] inline-flex items-center gap-1">
                     <PackageCheck className="w-4 h-4" />
                     تحویل شماره {(idx + 1).toLocaleString("fa-IR")}
                   </span>
-                  <span className="text-[#64748B]">
+                  <span className="text-[var(--muted)]">
                     {d.status === "approved"
                       ? "تاییدشده"
                       : d.status === "revision_requested"
@@ -216,9 +222,9 @@ export default function WorkspaceClient({
                       : "ارسال‌شده"}
                   </span>
                 </div>
-                <p className="text-xs text-[#0F172A]">{d.note}</p>
+                <p className="text-xs text-[var(--ink)]">{d.note}</p>
                 {d.fileUrl && (
-                  <div className="text-xs text-[#14B8A6]" dir="ltr">
+                  <div className="text-xs text-[var(--accent-interactive)]" dir="ltr">
                     {d.fileUrl}
                   </div>
                 )}
@@ -228,7 +234,7 @@ export default function WorkspaceClient({
                     <button
                       disabled={loading}
                       onClick={() => reviewDelivery(d.id, "approve")}
-                      className="h-8 px-3 rounded-[8px] bg-[#16A34A] text-white text-xs font-bold inline-flex items-center gap-1"
+                      className="h-9 px-3 rounded-[8px] bg-[var(--success)] text-white text-xs font-bold inline-flex items-center gap-1"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       تایید تحویل
@@ -236,7 +242,7 @@ export default function WorkspaceClient({
                     <button
                       disabled={loading || revisionCount >= 3}
                       onClick={() => reviewDelivery(d.id, "request_revision")}
-                      className="h-8 px-3 rounded-[8px] bg-[#F59E0B] text-white text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50"
+                      className="h-9 px-3 rounded-[8px] bg-[var(--amber)] text-white text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       درخواست اصلاح
@@ -249,13 +255,13 @@ export default function WorkspaceClient({
         </div>
 
         {isFreelancer && !isLocked && (
-          <form onSubmit={submitDelivery} className="space-y-2 pt-3 border-t border-[#E2E8F0]">
+          <form onSubmit={submitDelivery} className="space-y-2.5 pt-3 border-t border-[var(--border)]">
             <textarea
               rows={3}
               value={delivNote}
               onChange={(e) => setDelivNote(e.target.value)}
               placeholder="توضیحات تحویل کار..."
-              className="w-full p-3 rounded-[10px] border border-[#E2E8F0] text-sm"
+              className="w-full p-3 rounded-[8px] border border-[var(--border)] bg-[var(--paper)] text-sm focus:outline-none focus:border-[var(--brand)]"
             />
             <div className="flex gap-2">
               <input
@@ -264,12 +270,12 @@ export default function WorkspaceClient({
                 value={delivFile}
                 onChange={(e) => setDelivFile(e.target.value)}
                 placeholder="لینک فایل تحویلی (اختیاری)"
-                className="flex-1 h-10 px-3 rounded-[10px] border border-[#E2E8F0] text-xs"
+                className="flex-1 h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--paper)] text-xs focus:outline-none focus:border-[var(--brand)]"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="h-10 px-4 rounded-[10px] bg-[#14B8A6] text-white text-xs font-bold"
+                className="h-10 px-4 rounded-[8px] bg-[var(--accent-interactive)] text-white text-xs font-bold"
               >
                 ثبت تحویل
               </button>

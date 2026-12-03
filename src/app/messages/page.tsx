@@ -6,6 +6,7 @@ import { getDb } from "@/db";
 import { agreements, messages, projects, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { MessageSquare, ArrowLeft } from "lucide-react";
+import { getAvatarUrl } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 
@@ -75,6 +76,7 @@ export default async function MessagesInboxPage() {
       agreementId: agr.id,
       projectId: agr.projectId,
       projectTitle: proj?.title || "پروژه",
+      counterpartId,
       counterpartName,
       lastMessage: lastMsg?.body || "گفتگو هنوز شروع نشده است.",
       lastTime: lastMsg?.createdAt || agr.createdAt,
@@ -104,26 +106,33 @@ export default async function MessagesInboxPage() {
           <Link
             key={t.agreementId}
             href={`/workspace/${t.projectId}`}
-            className="bg-white border border-[#E2E8F0] rounded-[12px] p-5 flex items-center justify-between gap-4 hover:border-[#0F4C5C] transition-colors shadow-[0_1px_3px_rgba(15,23,42,.08)]"
+            className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 flex items-center justify-between gap-4 hover:border-[var(--brand)] transition-colors shadow-editorial"
           >
-            <div className="space-y-1 min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="font-bold text-sm text-[#0F172A] truncate">
-                  {t.projectTitle}
-                </h2>
-                <span className="text-xs text-[#64748B] shrink-0">
-                  • طرف مقابل: {t.counterpartName}
-                </span>
+            <div className="flex items-center gap-3 min-w-0">
+              <img
+                src={getAvatarUrl(t.counterpartId)}
+                alt={t.counterpartName}
+                className="w-11 h-11 rounded-full object-cover border border-[var(--border)] shrink-0"
+              />
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <h2 className="font-bold text-sm text-[var(--ink)] truncate">
+                    {t.projectTitle}
+                  </h2>
+                  <span className="text-xs text-[var(--muted)] shrink-0">
+                    • {t.counterpartName}
+                  </span>
+                </div>
+                <p className="text-xs text-[var(--muted)] line-clamp-1">{t.lastMessage}</p>
               </div>
-              <p className="text-xs text-[#64748B] line-clamp-1">{t.lastMessage}</p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
               {t.unreadCount > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#14B8A6]/15 text-[#0F4C5C]">
+                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--accent)]/15 text-[var(--brand)] tabular-nums">
                   {t.unreadCount.toLocaleString("fa-IR")} پیام
                 </span>
               )}
-              <ArrowLeft className="w-4 h-4 text-[#0F4C5C]" />
+              <ArrowLeft className="w-4 h-4 text-[var(--brand)]" />
             </div>
           </Link>
         ))}

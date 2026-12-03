@@ -74,8 +74,8 @@ export default function ProposalForm({
   }
 
   return (
-    <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-4 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
-      <h2 className="text-lg font-bold text-[#0F172A]">ارسال پیشنهاد برای این پروژه</h2>
+    <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
+      <h2 className="text-lg font-bold text-[var(--ink)]">ارسال پیشنهاد برای این پروژه</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
@@ -137,9 +137,9 @@ export default function ProposalForm({
         <button
           type="submit"
           disabled={loading}
-          className="h-11 px-6 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm hover:opacity-95 disabled:opacity-50"
+          className="h-11 px-6 rounded-[8px] bg-[var(--brand)] text-white font-bold text-sm hover:opacity-95 disabled:opacity-50"
         >
-          {loading ? "در حال ارسال..." : "ارسال پیشنهاد"}
+          {loading ? "در حال ارسال..." : "ارسال پیشنهاد — بدون درصد"}
         </button>
       </form>
     </div>
