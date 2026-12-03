@@ -387,7 +387,7 @@ export default async function HomePage() {
                     </span>
                   </div>
                   <div className="text-[var(--brand)] font-bold">
-                    نرخ ساعتی: توافقی — بدون درصد
+                    نرخ: توافقی — بدون درصد
                   </div>
                 </div>
               </Link>

@@ -6,7 +6,7 @@ import { getDb } from "@/db";
 import { users, services, reviews } from "@/db/schema";
 import FreelancerProfileClient from "@/components/FreelancerProfileClient";
 import { getAvatarUrl } from "@/lib/media";
-import { Star, MapPin, CheckCircle2, Send } from "lucide-react";
+import { Star, MapPin, CheckCircle2, Send, Clock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -60,60 +60,80 @@ export default async function FreelancerDetailPage({
   }
 
   return (
-    <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-8 space-y-6">
-      <div className="flex items-center gap-2 text-xs text-[#64748B]">
-        <Link href="/" className="hover:text-[#0F4C5C]">خانه</Link>
+    <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-10 space-y-6">
+      <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
+        <Link href="/" className="hover:text-[var(--brand)]">خانه</Link>
         <span>/</span>
-        <Link href="/freelancers" className="hover:text-[#0F4C5C]">فریلنسرها</Link>
+        <Link href="/freelancers" className="hover:text-[var(--brand)]">فریلنسرها</Link>
         <span>/</span>
-        <span className="text-[#0F172A] font-medium">{freelancer.name}</span>
+        <span className="text-[var(--ink)] font-medium">{freelancer.name}</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <aside className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 space-y-4 h-fit shadow-[0_1px_3px_rgba(15,23,42,.08)]">
-          <div className="flex items-center gap-3">
+        <aside className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-5 h-fit shadow-editorial">
+          <div className="flex items-center gap-4">
             <img
               src={getAvatarUrl(freelancer.id)}
               alt={freelancer.name}
-              className="w-14 h-14 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+              className="w-16 h-16 rounded-full object-cover border border-[var(--border)] shrink-0"
             />
             <div className="space-y-1 min-w-0">
-              <h1 className="text-xl font-extrabold text-[#0F172A] truncate">
-                {freelancer.name}
-              </h1>
-              <p className="text-sm text-[#64748B] truncate">
+              <div className="flex items-center gap-1.5">
+                <h1 className="text-xl font-extrabold text-[var(--ink)] truncate">
+                  {freelancer.name}
+                </h1>
+                <CheckCircle2 className="w-4 h-4 text-[var(--accent-interactive)] shrink-0" />
+              </div>
+              <p className="text-xs text-[var(--muted)] truncate">
                 {freelancer.title || "فریلنسر کارآزاد"}
               </p>
+              {freelancer.ratingAvg >= 4.9 && (
+                <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--amber)]/15 text-[#92400E]">
+                  فریلنسر برتر
+                </span>
+              )}
             </div>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-[#E2E8F0] text-sm">
+          <div className="space-y-2.5 pt-3 border-t border-[var(--border)] text-sm tabular-nums">
             <div className="flex items-center justify-between">
-              <span className="text-[#64748B]">امتیاز میانگین</span>
-              <span className="inline-flex items-center gap-1 font-bold text-[#B45309]">
-                <Star className="w-4 h-4 fill-current text-[#F59E0B]" />
+              <span className="text-[var(--muted)]">امتیاز میانگین</span>
+              <span className="inline-flex items-center gap-1 font-bold text-[var(--ink)]">
+                <Star className="w-4 h-4 fill-current text-[var(--amber)]" />
                 {freelancer.ratingAvg.toLocaleString("fa-IR")} (
                 {freelancer.ratingCount.toLocaleString("fa-IR")} نظر)
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#64748B]">پروژه‌های موفق</span>
-              <span className="inline-flex items-center gap-1 font-bold text-[#0F172A]">
-                <CheckCircle2 className="w-4 h-4 text-[#14B8A6]" />
+              <span className="text-[var(--muted)]">پروژه‌های موفق</span>
+              <span className="font-bold text-[var(--ink)]">
                 {freelancer.completedProjects.toLocaleString("fa-IR")}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-[#64748B]">عضویت</span>
-              <span className="text-[#0F172A] font-medium">
+              <span className="text-[var(--muted)]">نرخ</span>
+              <span className="font-bold text-[var(--brand)] text-xs">
+                توافقی (تومان) — بدون درصد
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[var(--muted)]">میانگین پاسخ</span>
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--ink)]">
+                <Clock className="w-3.5 h-3.5 text-[var(--accent-interactive)]" />
+                کمتر از ۲ ساعت
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[var(--muted)]">عضویت</span>
+              <span className="text-xs font-medium text-[var(--ink)]">
                 {new Date(freelancer.createdAt).toLocaleDateString("fa-IR")}
               </span>
             </div>
             {freelancer.city && (
               <div className="flex items-center justify-between">
-                <span className="text-[#64748B]">شهر</span>
-                <span className="inline-flex items-center gap-1 text-[#0F172A]">
-                  <MapPin className="w-4 h-4 text-[#64748B]" />
+                <span className="text-[var(--muted)]">شهر</span>
+                <span className="inline-flex items-center gap-1 text-xs text-[var(--ink)]">
+                  <MapPin className="w-3.5 h-3.5 text-[var(--muted)]" />
                   {freelancer.city}
                 </span>
               </div>
@@ -121,8 +141,8 @@ export default async function FreelancerDetailPage({
           </div>
 
           <Link
-            href="/projects/new"
-            className="h-11 w-full rounded-[10px] bg-[#0F4C5C] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:opacity-95"
+            href="/new-project"
+            className="h-11 w-full rounded-[8px] bg-[var(--brand)] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:opacity-95"
           >
             <Send className="w-4 h-4" />
             دعوت به پروژه
