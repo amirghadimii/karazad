@@ -1,0 +1,20 @@
+.shadow-editorial {
+  box-shadow: var(--shadow-editorial);
+  transition: box-shadow 200ms ease-out, border-color 100ms ease-out;
+}
+
+.shadow-editorial:hover {
+  box-shadow: var(--shadow-editorial-hover);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shadow-editorial,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

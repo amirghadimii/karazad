@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Link from "next/link";
 import HeaderNav from "@/components/HeaderNav";
+import DeferredStyles from "@/components/DeferredStyles";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -18,7 +19,24 @@ export default async function RootLayout({
   const user = await getCurrentUser();
   return (
     <html lang="fa" dir="rtl">
+      <head>
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/fonts/Vazirmatn-Regular.woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href="/fonts/Vazirmatn-Bold.woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
+        <DeferredStyles />
         <HeaderNav isAdmin={user?.role === "admin"} isLoggedIn={Boolean(user)} />
 
         <main className="flex-1">{children}</main>
