@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/db";
 import { messages } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { getProjectAccess } from "@/lib/project-auth";
 
 export async function GET(
   _request: Request,
@@ -13,7 +13,16 @@ export async function GET(
     return NextResponse.json({ error: "لطفاً ابتدا وارد شوید." }, { status: 401 });
   }
   const { id: projectId } = await params;
-  const db = await getDb();
+  const { db, project, isParty } = await getProjectAccess(projectId, user.id);
+  if (!project) {
+    return NextResponse.json({ error: "پروژه یافت نشد." }, { status: 404 });
+  }
+  if (!isParty && user.role !== "admin") {
+    return NextResponse.json(
+      { error: "فقط طرفین پروژه به پیام‌ها دسترسی دارند." },
+      { status: 403 }
+    );
+  }
   const list = await db
     .select()
     .from(messages)
@@ -30,13 +39,29 @@ export async function POST(
     return NextResponse.json({ error: "لطفاً ابتدا وارد شوید." }, { status: 401 });
   }
   const { id: projectId } = await params;
+  const { db, project, isParty } = await getProjectAccess(projectId, user.id);
+  if (!project) {
+    return NextResponse.json({ error: "پروژه یافت نشد." }, { status: 404 });
+  }
+  if (!isParty) {
+    return NextResponse.json(
+      { error: "فقط طرفین پروژه مجاز به ارسال پیام هستند." },
+      { status: 403 }
+    );
+  }
+  if (project.status === "disputed") {
+    return NextResponse.json(
+      { error: "به‌دلیل اختلاف، ارسال پیام/تحویل قفل است." },
+      { status: 403 }
+    );
+  }
+
   const body = (await request.json()) as { body?: string; attachmentUrl?: string };
   if (!body.body?.trim()) {
     return NextResponse.json({ error: "متن پیام الزامی است." }, { status: 400 });
   }
 
   const id = crypto.randomUUID();
-  const db = await getDb();
   await db.insert(messages).values({
     id,
     projectId,

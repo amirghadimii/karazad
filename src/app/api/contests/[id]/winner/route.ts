@@ -25,6 +25,13 @@ export async function POST(
     return NextResponse.json({ error: "دسترسی غیرمجاز." }, { status: 403 });
   }
 
+  if (contest.status === "completed" || contest.winnerSubmissionId) {
+    return NextResponse.json(
+      { error: "برنده این مسابقه قبلاً انتخاب شده است." },
+      { status: 409 }
+    );
+  }
+
   const body = (await request.json()) as { submissionId?: string };
   if (!body.submissionId) {
     return NextResponse.json({ error: "شناسه اثر الزامی است." }, { status: 400 });

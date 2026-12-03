@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { getDb } from "@/db";
 import { deliveries, projects } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { getProjectAccess } from "@/lib/project-auth";
 
 export async function POST(
   request: Request,
@@ -14,13 +14,32 @@ export async function POST(
   }
 
   const { id: projectId } = await params;
+  const { db, project, agreement, isParty } = await getProjectAccess(
+    projectId,
+    user.id
+  );
+  if (!project) {
+    return NextResponse.json({ error: "پروژه یافت نشد." }, { status: 404 });
+  }
+  if (!isParty || !agreement) {
+    return NextResponse.json(
+      { error: "فقط طرفین قرارداد پروژه مجاز به ثبت تحویل هستند." },
+      { status: 403 }
+    );
+  }
+  if (project.status === "disputed") {
+    return NextResponse.json(
+      { error: "به‌دلیل اختلاف، ارسال پیام/تحویل قفل است." },
+      { status: 403 }
+    );
+  }
+
   const body = (await request.json()) as { fileUrl?: string; note?: string };
   if (!body.note?.trim()) {
     return NextResponse.json({ error: "توضیح تحویل الزامی است." }, { status: 400 });
   }
 
   const id = crypto.randomUUID();
-  const db = await getDb();
   await db.insert(deliveries).values({
     id,
     projectId,

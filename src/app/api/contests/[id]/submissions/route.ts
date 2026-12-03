@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { contests, contestSubmissions } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
@@ -25,6 +25,23 @@ export async function POST(
     return NextResponse.json(
       { error: "مسابقه باز نیست یا یافت نشد." },
       { status: 404 }
+    );
+  }
+
+  const [existing] = await db
+    .select({ id: contestSubmissions.id })
+    .from(contestSubmissions)
+    .where(
+      and(
+        eq(contestSubmissions.contestId, contestId),
+        eq(contestSubmissions.freelancerId, user.id)
+      )
+    )
+    .limit(1);
+  if (existing) {
+    return NextResponse.json(
+      { error: "شما قبلاً در این مسابقه اثر ارسال کرده‌اید." },
+      { status: 409 }
     );
   }
 
