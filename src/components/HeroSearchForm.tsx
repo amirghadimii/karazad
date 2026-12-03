@@ -19,7 +19,7 @@ export default function HeroSearchForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col sm:flex-row gap-2 max-w-2xl"
+      className="flex items-center gap-2 p-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] shadow-editorial max-w-2xl"
     >
       <select
         value={scope}
@@ -27,27 +27,25 @@ export default function HeroSearchForm() {
           setScope(e.target.value as "projects" | "freelancers" | "services")
         }
         aria-label="محدوده جست‌وجو"
-        className="h-12 px-3 rounded-[10px] border border-[#E2E8F0] bg-white text-sm font-medium text-[#0F172A] focus:outline-none focus:border-[#0F4C5C]"
+        className="h-11 ps-4 pe-3 rounded-full bg-[var(--surface-muted)] text-xs sm:text-sm font-medium text-[var(--ink)] focus:outline-none shrink-0"
       >
         <option value="projects">پروژه‌ها</option>
         <option value="freelancers">فریلنسرها</option>
-        <option value="services">خدمات آماده</option>
+        <option value="services">خدمات</option>
       </select>
-      <div className="relative flex-1">
-        <Search className="w-4 h-4 text-[#64748B] absolute right-3.5 top-4" />
-        <input
-          type="text"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="جست‌وجو (مثلاً طراحی سایت، لوگو، سئو)..."
-          className="w-full h-12 pr-10 pl-4 rounded-[10px] border border-[#E2E8F0] bg-[#F8FAFC] text-sm focus:outline-none focus:border-[#0F4C5C] focus:bg-white"
-        />
-      </div>
+      <input
+        type="text"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="چه کاری می‌خواهید انجام شود؟ (لوگو، سایت، سئو...)"
+        className="flex-1 min-w-0 h-11 px-3 bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
+      />
       <button
         type="submit"
-        className="h-12 px-6 rounded-[10px] bg-[#0F4C5C] text-white font-bold text-sm hover:opacity-95 shrink-0"
+        aria-label="جست‌وجو"
+        className="w-11 h-11 rounded-full bg-[var(--accent-interactive)] text-white inline-flex items-center justify-center hover:opacity-95 transition-opacity shrink-0"
       >
-        جست‌وجو
+        <Search className="w-5 h-5" />
       </button>
     </form>
   );
