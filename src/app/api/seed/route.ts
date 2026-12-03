@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { count } from "drizzle-orm";
 import { getDb } from "@/db";
+import { getCurrentUser } from "@/lib/auth";
 import {
   categories,
   users,
@@ -13,9 +14,19 @@ import {
 } from "@/db/schema";
 
 export async function POST(request: Request) {
+  if (process.env.ALLOW_SEED !== "1") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   try {
     const url = new URL(request.url);
     const force = url.searchParams.get("force") === "1";
+    if (force) {
+      const user = await getCurrentUser();
+      if (!user || user.role !== "admin") {
+        return NextResponse.json({ error: "فقط مدیر مجاز است." }, { status: user ? 403 : 401 });
+      }
+    }
     const db = await getDb();
     const [{ value: userCount }] = await db.select({ value: count() }).from(users);
     if (userCount > 0 && !force) {
