@@ -22,7 +22,7 @@ export default function ProposalForm({
         <h2 className="text-lg font-bold text-[#0F172A]">ارسال پیشنهاد برای این پروژه</h2>
         <div className="p-4 rounded-[10px] bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-sm text-[#0F172A] space-y-3">
           <p className="font-medium">
-            نیاز به ورود: برای ارسال پیشنهاد روی این پروژه باید ابتدا وارد حساب کارآزاد خود شوید.
+            نیاز به ورود: برای ارسال پیشنهاد روی این پروژه باید ابتدا وارد حساب پروژه‌آزاد خود شوید.
           </p>
           <div className="flex flex-wrap gap-2">
             <Link

@@ -8,7 +8,7 @@ import AdminClient from "@/components/AdminClient";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "پنل مدیر کارآزاد | کارآزاد",
+  title: "پنل مدیر پروژه‌آزاد | پروژه‌آزاد",
 };
 
 export default async function AdminPage() {

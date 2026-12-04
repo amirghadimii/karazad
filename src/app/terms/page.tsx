@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "قوانین و شرایط استفاده | کارآزاد",
+  title: "قوانین و شرایط استفاده | پروژه‌آزاد",
   description:
-    "قوانین و مقررات استفاده از پلتفرم کارآزاد. کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.",
+    "قوانین و مقررات استفاده از پلتفرم پروژه‌آزاد. پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.",
 };
 
 export default function TermsPage() {
@@ -12,19 +12,19 @@ export default function TermsPage() {
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-8 space-y-6 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-            قوانین و شرایط استفاده از کارآزاد
+            قوانین و شرایط استفاده از پروژه‌آزاد
           </h1>
           <span className="text-xs text-[#64748B]">نسخه ۲٫۰ • تاریخ اجرا: ۱۴۰۵/۰۹/۱۱</span>
         </div>
 
         <div className="p-4 rounded-[10px] bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 text-sm font-medium text-[#0F4C5C]">
-          اصل شفافیت مالی کارآزاد: کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.
+          اصل شفافیت مالی پروژه‌آزاد: پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.
         </div>
 
         <section className="space-y-2 text-sm text-[#0F172A] leading-7">
           <h2 className="text-lg font-bold">۱. ماهیت پلتفرم</h2>
           <p className="text-[#64748B]">
-            کارآزاد یک بستر آنلاین برای آشنایی، توافق و همکاری مستقیم بین کارفرمایان و فریلنسرهاست. سامانه هیچ نقشی در دریافت، نگهداری، امانت‌داری یا انتقال وجه بین کاربران ندارد.
+            پروژه‌آزاد یک بستر آنلاین برای آشنایی، توافق و همکاری مستقیم بین کارفرمایان و فریلنسرهاست. سامانه هیچ نقشی در دریافت، نگهداری، امانت‌داری یا انتقال وجه بین کاربران ندارد.
           </p>
         </section>
 
@@ -53,8 +53,8 @@ export default function TermsPage() {
           <h2 className="text-lg font-bold">۵. ارتباط و پشتیبانی</h2>
           <p className="text-[#64748B]">
             برای طرح سوالات حقوقی یا گزارش تخلف می‌توانید از طریق ایمیل{" "}
-            <span dir="ltr" className="font-medium text-[#0F4C5C]">support@karazad.ir</span>{" "}
-            با تیم کارآزاد در ارتباط باشید.
+            <span dir="ltr" className="font-medium text-[#0F4C5C]">support@projeazad.ir</span>{" "}
+            با تیم پروژه‌آزاد در ارتباط باشید.
           </p>
         </section>
       </div>

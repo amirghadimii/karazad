@@ -6,9 +6,9 @@ import DeferredStyles from "@/components/DeferredStyles";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "کارآزاد | بازار کار آنلاین فریلنسری بدون درصد معامله",
+  title: "پروژه‌آزاد | بازار کار آنلاین فریلنسری بدون درصد معامله",
   description:
-    "کارآزاد پلتفرم آزاد فریلنسری ایرانی است. کارفرما و فریلنسر مستقیم با هم کار می‌کنند؛ بدون درصد معامله و بدون واسطه‌گری مالی.",
+    "پروژه‌آزاد پلتفرم آزاد فریلنسری ایرانی است. کارفرما و فریلنسر مستقیم با هم کار می‌کنند؛ بدون درصد معامله و بدون واسطه‌گری مالی.",
 };
 
 export default async function RootLayout({
@@ -44,15 +44,15 @@ export default async function RootLayout({
         <footer className="bg-[var(--dark-band)] text-[#E7E0D4] pb-20 md:pb-0">
           <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-sm">
             <div className="space-y-3">
-              <div className="font-extrabold text-lg text-white">کارآزاد</div>
+              <div className="font-extrabold text-lg text-white">پروژه‌آزاد</div>
               <p className="text-xs text-[#CBD5E1] leading-6">
-                بازار کار آنلاین فریلنسری بدون درصد معامله. کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه است.
+                بازار کار آنلاین فریلنسری بدون درصد معامله. پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه است.
               </p>
               <div className="space-y-1 text-xs text-[#CBD5E1] pt-1">
                 <div>
                   ایمیل پشتیبانی:{" "}
                   <bdi dir="ltr" className="text-white font-medium">
-                    support@karazad.ir
+                    support@projeazad.ir
                   </bdi>
                 </div>
                 <div>ساعات پاسخ‌گویی: شنبه تا پنجشنبه، ۹ تا ۱۸</div>
@@ -93,7 +93,7 @@ export default async function RootLayout({
           </div>
 
           <div className="border-t border-white/10 py-4 px-4 text-center text-xs text-[#CBD5E1]">
-            © ۱۴۰۵ کارآزاد — تمامی حقوق محفوظ است. کار را آزادانه انجام بده، بدون درصد معامله.
+            © ۱۴۰۵ پروژه‌آزاد — تمامی حقوق محفوظ است. کار را آزادانه انجام بده، بدون درصد معامله.
           </div>
         </footer>
 

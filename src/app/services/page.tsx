@@ -11,7 +11,7 @@ import { BLUR_DATA_URL } from "@/lib/image";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "فروشگاه خدمات آماده | کارآزاد",
+  title: "فروشگاه خدمات آماده | پروژه‌آزاد",
   description:
     "سفارش مستقیم خدمات آماده فریلنسری بدون نیاز به ارسال پیشنهاد و بدون درصد معامله.",
 };
@@ -69,7 +69,7 @@ export default async function ServicesPage({
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-6">
       <div className="space-y-1">
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-          خدمات آماده کارآزاد
+          خدمات آماده پروژه‌آزاد
         </h1>
         <p className="text-sm text-[#64748B]">
           سفارش مستقیم و ورود به میزکار، بدون نیاز به ارسال پیشنهاد و بدون درصد معامله.
@@ -146,7 +146,7 @@ export default async function ServicesPage({
                 </span>
                 <span className="inline-flex items-center gap-1 text-[#64748B]">
                   <User className="w-3 h-3" />
-                  {s.sellerName || "فریلنسر کارآزاد"}
+                  {s.sellerName || "فریلنسر پروژه‌آزاد"}
                 </span>
               </div>
               <h2 className="font-bold text-base text-[#0F172A]">{s.title}</h2>

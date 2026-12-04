@@ -8,8 +8,8 @@ import NewProjectForm from "@/components/NewProjectForm";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "ثبت پروژه جدید | کارآزاد",
-  description: "ثبت پروژه رایگان در کارآزاد؛ بدون درصد معامله و با تسویه مستقیم.",
+  title: "ثبت پروژه جدید | پروژه‌آزاد",
+  description: "ثبت پروژه رایگان در پروژه‌آزاد؛ بدون درصد معامله و با تسویه مستقیم.",
 };
 
 export default async function NewProjectPage() {

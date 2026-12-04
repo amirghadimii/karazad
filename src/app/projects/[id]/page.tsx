@@ -27,9 +27,9 @@ export async function generateMetadata({
     .where(eq(projects.id, id))
     .limit(1);
 
-  if (!project) return { title: "پروژه یافت نشد | کارآزاد" };
+  if (!project) return { title: "پروژه یافت نشد | پروژه‌آزاد" };
   return {
-    title: `${project.title} | کارآزاد`,
+    title: `${project.title} | پروژه‌آزاد`,
     description: project.description.slice(0, 150),
   };
 }
@@ -118,7 +118,7 @@ export default async function ProjectDetailPage({
                   blurDataURL={BLUR_DATA_URL}
                   className="w-5 h-5 rounded-full object-cover"
                 />
-                کارفرما: {employer?.name || "کاربر کارآزاد"}
+                کارفرما: {employer?.name || "کاربر پروژه‌آزاد"}
               </span>
               <span>ثبت: {new Date(project.createdAt).toLocaleDateString("fa-IR")}</span>
               <span>مهلت: {new Date(project.deadline).toLocaleDateString("fa-IR")}</span>

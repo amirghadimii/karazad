@@ -20,10 +20,10 @@ export async function generateMetadata({
   const { id } = await params;
   const db = await getDb();
   const [user] = await db.select().from(users).where(eq(users.id, id)).limit(1);
-  if (!user) return { title: "فریلنسر یافت نشد | کارآزاد" };
+  if (!user) return { title: "فریلنسر یافت نشد | پروژه‌آزاد" };
   return {
-    title: `${user.name} — ${user.title || "فریلنسر"} | کارآزاد`,
-    description: user.bio || `پروفایل عمومی ${user.name} در کارآزاد`,
+    title: `${user.name} — ${user.title || "فریلنسر"} | پروژه‌آزاد`,
+    description: user.bio || `پروفایل عمومی ${user.name} در پروژه‌آزاد`,
   };
 }
 
@@ -97,7 +97,7 @@ export default async function FreelancerDetailPage({
               )}
             </div>
             <p className="text-sm text-[var(--muted)]">
-              {freelancer.title || "فریلنسر کارآزاد"}
+              {freelancer.title || "فریلنسر پروژه‌آزاد"}
             </p>
             <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)] tabular-nums">
               <span className="inline-flex items-center gap-1 font-bold text-[var(--ink)]">

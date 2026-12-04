@@ -21,9 +21,9 @@ export async function generateMetadata({
   const { id } = await params;
   const db = await getDb();
   const [c] = await db.select({ title: contests.title, description: contests.description }).from(contests).where(eq(contests.id, id)).limit(1);
-  if (!c) return { title: "مسابقه یافت نشد | کارآزاد" };
+  if (!c) return { title: "مسابقه یافت نشد | پروژه‌آزاد" };
   return {
-    title: `${c.title} | کارآزاد`,
+    title: `${c.title} | پروژه‌آزاد`,
     description: c.description.slice(0, 150),
   };
 }

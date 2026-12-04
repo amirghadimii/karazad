@@ -10,7 +10,7 @@ import ProposalActions from "@/components/ProposalActions";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "پیشنهادهای پروژه | کارآزاد",
+  title: "پیشنهادهای پروژه | پروژه‌آزاد",
 };
 
 export default async function ProjectProposalsPage({

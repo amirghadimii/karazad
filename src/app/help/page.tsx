@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "راهنما و سوالات متداول | کارآزاد",
+  title: "راهنما و سوالات متداول | پروژه‌آزاد",
   description:
-    "راهنمای گام‌به‌گام ثبت پروژه، ارسال پیشنهاد، توافق، تحویل کار، سوالات متداول و پشتیبانی در کارآزاد.",
+    "راهنمای گام‌به‌گام ثبت پروژه، ارسال پیشنهاد، توافق، تحویل کار، سوالات متداول و پشتیبانی در پروژه‌آزاد.",
 };
 
 const FAQS = [
   {
-    q: "آیا کارآزاد از پروژه‌ها کمیسیون می‌گیرد؟",
-    a: "خیر. کارآزاد در حال حاضر کاملاً رایگان است و هیچ درصدی از مبلغ پروژه‌ها کسر نمی‌شود.",
+    q: "آیا پروژه‌آزاد از پروژه‌ها کمیسیون می‌گیرد؟",
+    a: "خیر. پروژه‌آزاد در حال حاضر کاملاً رایگان است و هیچ درصدی از مبلغ پروژه‌ها کسر نمی‌شود.",
   },
   {
     q: "پرداخت و تسویه چگونه انجام می‌شود؟",
-    a: "کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است. مبلغ درج‌شده در پروژه و پیشنهاد فقط قیمت توافقی است.",
+    a: "پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است. مبلغ درج‌شده در پروژه و پیشنهاد فقط قیمت توافقی است.",
   },
   {
     q: "اگر کار نیاز به اصلاح داشت چه می‌شود؟",
@@ -27,11 +27,11 @@ export default function HelpPage() {
     <div className="max-w-[900px] mx-auto px-4 md:px-6 py-10 space-y-6">
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-8 space-y-6 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-          راهنمای استفاده از کارآزاد
+          راهنمای استفاده از پروژه‌آزاد
         </h1>
 
         <div className="p-4 rounded-[10px] bg-[#14B8A6]/10 border border-[#14B8A6]/30 text-sm font-medium text-[#0F4C5C]">
-          یادآوری مهم: کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.
+          یادآوری مهم: پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -67,10 +67,10 @@ export default function HelpPage() {
         </section>
 
         <section id="support" className="p-4 rounded-[10px] bg-[#0F4C5C]/5 border border-[#0F4C5C]/20 text-sm space-y-1">
-          <div className="font-bold text-[#0F4C5C]">پشتیبانی کارآزاد</div>
+          <div className="font-bold text-[#0F4C5C]">پشتیبانی پروژه‌آزاد</div>
           <p className="text-xs text-[#64748B]">
             در صورت نیاز به راهنمایی بیشتر به{" "}
-            <span dir="ltr" className="font-medium text-[#0F4C5C]">support@karazad.ir</span>{" "}
+            <span dir="ltr" className="font-medium text-[#0F4C5C]">support@projeazad.ir</span>{" "}
             ایمیل بزنید.
           </p>
         </section>

@@ -49,9 +49,9 @@ export default function LoginPage() {
     <div className="max-w-md mx-auto px-4 py-12">
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-6 shadow-editorial">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold text-[#0F172A]">ورود به کارآزاد</h1>
+          <h1 className="text-xl font-bold text-[#0F172A]">ورود به پروژه‌آزاد</h1>
           <p className="text-sm text-[#64748B]">
-            برای مدیریت پروژه‌ها، پیشنهادها و میزکار وارد حساب کارآزاد خود شوید.
+            برای مدیریت پروژه‌ها، پیشنهادها و میزکار وارد حساب پروژه‌آزاد خود شوید.
           </p>
         </div>
 

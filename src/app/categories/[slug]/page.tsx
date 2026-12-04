@@ -25,17 +25,17 @@ export async function generateMetadata({
     .limit(1);
 
   if (!category) {
-    return { title: "دسته یافت نشد | کارآزاد" };
+    return { title: "دسته یافت نشد | پروژه‌آزاد" };
   }
 
   return {
-    title: `پروژه‌های ${category.name} و استخدام فریلنسر | کارآزاد`,
-    description: `${category.description} — ثبت پروژه رایگان و همکاری مستقیم با فریلنسرهای ${category.name} در کارآزاد، بدون درصد معامله.`,
+    title: `پروژه‌های ${category.name} و استخدام فریلنسر | پروژه‌آزاد`,
+    description: `${category.description} — ثبت پروژه رایگان و همکاری مستقیم با فریلنسرهای ${category.name} در پروژه‌آزاد، بدون درصد معامله.`,
     alternates: {
       canonical: `/categories/${category.slug}`,
     },
     openGraph: {
-      title: `پروژه‌های ${category.name} | کارآزاد`,
+      title: `پروژه‌های ${category.name} | پروژه‌آزاد`,
       description: category.description,
       locale: "fa_IR",
       type: "website",
@@ -132,7 +132,7 @@ export default async function CategoryLandingPage({
           پروژه‌ها و فریلنسرهای {category.name}
         </h1>
         <p className="text-sm md:text-base text-[#64748B] max-w-2xl">
-          {category.description}. در کارآزاد بدون پرداخت هیچ درصدی با فریلنسر توافق کنید و تسویه را مستقیم خارج از سامانه انجام دهید.
+          {category.description}. در پروژه‌آزاد بدون پرداخت هیچ درصدی با فریلنسر توافق کنید و تسویه را مستقیم خارج از سامانه انجام دهید.
         </p>
 
         <div className="flex flex-wrap gap-3 pt-1">

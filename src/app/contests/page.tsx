@@ -11,9 +11,9 @@ import { BLUR_DATA_URL } from "@/lib/image";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "مسابقات طراحی و خلاقیت | کارآزاد",
+  title: "مسابقات طراحی و خلاقیت | پروژه‌آزاد",
   description:
-    "شرکت در مسابقات کارآزاد و ارسال طرح؛ جایزه توافقی خارج از سامانه و مستقیم به برنده پرداخت می‌شود.",
+    "شرکت در مسابقات پروژه‌آزاد و ارسال طرح؛ جایزه توافقی خارج از سامانه و مستقیم به برنده پرداخت می‌شود.",
 };
 
 function formatFaDate(iso: string) {
@@ -66,7 +66,7 @@ export default async function ContestsPage({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-            مسابقات کارآزاد
+            مسابقات پروژه‌آزاد
           </h1>
           <p className="text-sm text-[#64748B]">
             طرح خود را ارسال کنید — جایزه توافقی خارج از سامانه و بدون درصد معامله پرداخت می‌شود.

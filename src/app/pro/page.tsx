@@ -3,8 +3,8 @@ import Link from "next/link";
 import { Sparkles, ShieldCheck, BarChart3 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "حساب حرفه‌ای کارآزاد | به‌زودی",
-  description: "امکانات حرفه‌ای کارآزاد در حال آماده‌سازی است.",
+  title: "حساب حرفه‌ای پروژه‌آزاد | به‌زودی",
+  description: "امکانات حرفه‌ای پروژه‌آزاد در حال آماده‌سازی است.",
 };
 
 export default function ProComingSoonPage() {
@@ -15,10 +15,10 @@ export default function ProComingSoonPage() {
           به‌زودی
         </span>
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-          امکانات حرفه‌ای کارآزاد
+          امکانات حرفه‌ای پروژه‌آزاد
         </h1>
         <p className="text-sm text-[#64748B] leading-7 max-w-xl mx-auto">
-          در حال حاضر تمام امکانات کارآزاد برای کارفرمایان و فریلنسرها کاملاً رایگان و بدون محدودیت است. ابزارهای حرفه‌ای زیر در آینده به سامانه اضافه خواهند شد:
+          در حال حاضر تمام امکانات پروژه‌آزاد برای کارفرمایان و فریلنسرها کاملاً رایگان و بدون محدودیت است. ابزارهای حرفه‌ای زیر در آینده به سامانه اضافه خواهند شد:
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-right pt-4">
@@ -40,7 +40,7 @@ export default function ProComingSoonPage() {
             <ShieldCheck className="w-5 h-5 text-[#14B8A6]" />
             <h2 className="font-bold text-sm text-[#0F172A]">بدون درصد معامله</h2>
             <p className="text-xs text-[#64748B] leading-6">
-              همیشه صفر درصد کمیسیون؛ کارآزاد پولی بین کاربران جابه‌جا نمی‌کند.
+              همیشه صفر درصد کمیسیون؛ پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند.
             </p>
           </div>
         </div>

@@ -13,8 +13,8 @@ import { BLUR_DATA_URL } from "@/lib/image";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "صندوق پیام‌ها | کارآزاد",
-  description: "لیست گفتگوهای پروژه‌ها و میزکارهای فعال شما در کارآزاد.",
+  title: "صندوق پیام‌ها | پروژه‌آزاد",
+  description: "لیست گفتگوهای پروژه‌ها و میزکارهای فعال شما در پروژه‌آزاد.",
 };
 
 export default async function MessagesInboxPage() {
@@ -69,7 +69,7 @@ export default async function MessagesInboxPage() {
     const proj = projMap.get(agr.projectId);
     const counterpartId =
       agr.employerId === user.id ? agr.freelancerId : agr.employerId;
-    const counterpartName = userMap.get(counterpartId) || "کاربر کارآزاد";
+    const counterpartName = userMap.get(counterpartId) || "کاربر پروژه‌آزاد";
     const projMsgs = msgList.filter((m) => m.projectId === agr.projectId);
     const lastMsg = projMsgs[0] || null;
     const unreadCount = projMsgs.filter((m) => m.senderId !== user.id).length;

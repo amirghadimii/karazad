@@ -109,7 +109,7 @@ export default function AdminClient() {
   return (
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-[#0F172A]">پنل مدیر کارآزاد</h1>
+        <h1 className="text-2xl font-extrabold text-[#0F172A]">پنل مدیر پروژه‌آزاد</h1>
         <p className="text-sm text-[#64748B]">
           مدیریت کاربران، پروژه‌ها و داوری اختلاف‌ها (بدون جابه‌جایی پول)
         </p>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, Search, LogOut } from "lucide-react";
-import KarAzadLogo from "@/components/KarAzadLogo";
+import ProjeAzadLogo from "@/components/ProjeAzadLogo";
 
 const BASE_LINKS = [
   { href: "/categories", label: "دسته‌بندی‌ها" },
@@ -51,7 +51,7 @@ export default function HeaderNav({
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
           <Link href="/" className="flex items-center shrink-0">
-            <KarAzadLogo size={34} />
+            <ProjeAzadLogo size={34} />
           </Link>
         </div>
 

@@ -21,9 +21,9 @@ export async function generateMetadata({
   const { id } = await params;
   const db = await getDb();
   const [s] = await db.select({ title: services.title, description: services.description }).from(services).where(eq(services.id, id)).limit(1);
-  if (!s) return { title: "خدمت یافت نشد | کارآزاد" };
+  if (!s) return { title: "خدمت یافت نشد | پروژه‌آزاد" };
   return {
-    title: `${s.title} | کارآزاد`,
+    title: `${s.title} | پروژه‌آزاد`,
     description: s.description.slice(0, 150),
   };
 }
@@ -90,7 +90,7 @@ export default async function ServiceDetailPage({
           )}
           <span className="inline-flex items-center gap-1 text-[#64748B]">
             <User className="w-3.5 h-3.5" />
-            ارائه‌دهنده: {row.sellerName || "فریلنسر کارآزاد"}
+            ارائه‌دهنده: {row.sellerName || "فریلنسر پروژه‌آزاد"}
           </span>
         </div>
 

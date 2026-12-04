@@ -15,8 +15,8 @@ import { Bell, Briefcase, Mail, FileText, ShieldCheck, MessageSquare } from "luc
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "داشبورد کاربری | کارآزاد",
-  description: "مدیریت پروژه‌ها، پیشنهادها، دعوت‌ها و اعلان‌ها در کارآزاد.",
+  title: "داشبورد کاربری | پروژه‌آزاد",
+  description: "مدیریت پروژه‌ها، پیشنهادها، دعوت‌ها و اعلان‌ها در پروژه‌آزاد.",
 };
 
 export default async function DashboardPage() {

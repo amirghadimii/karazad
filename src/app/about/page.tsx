@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ShieldCheck, Users, Briefcase } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "درباره کارآزاد | کارآزاد",
+  title: "درباره پروژه‌آزاد | پروژه‌آزاد",
   description:
-    "آشنایی با کارآزاد؛ پلتفرم آزاد فریلنسری ایرانی بدون درصد معامله.",
+    "آشنایی با پروژه‌آزاد؛ پلتفرم آزاد فریلنسری ایرانی بدون درصد معامله.",
 };
 
 export default function AboutPage() {
@@ -13,11 +13,11 @@ export default function AboutPage() {
     <div className="max-w-[900px] mx-auto px-4 md:px-6 py-10 space-y-6">
       <div className="bg-white border border-[#E2E8F0] rounded-[12px] p-6 md:p-8 space-y-6 shadow-[0_1px_3px_rgba(15,23,42,.08)]">
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-          درباره کارآزاد
+          درباره پروژه‌آزاد
         </h1>
 
         <p className="text-sm text-[#64748B] leading-7">
-          کارآزاد با ماموریت ایجاد یک بازار کار آزاد، شفاف و بدون کارمزد درصدی برای فریلنسرها و کارفرمایان ایرانی ساخته شده است. در کارآزاد هیچ درصدی از پروژه‌ها کسر نمی‌شود؛ کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.
+          پروژه‌آزاد با ماموریت ایجاد یک بازار کار آزاد، شفاف و بدون کارمزد درصدی برای فریلنسرها و کارفرمایان ایرانی ساخته شده است. در پروژه‌آزاد هیچ درصدی از پروژه‌ها کسر نمی‌شود؛ پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه خارج از سامانه و مسئولیت طرفین است.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -41,7 +41,7 @@ export default function AboutPage() {
         <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3 text-xs text-[#64748B]">
           <span>
             تماس با ما:{" "}
-            <span dir="ltr" className="font-medium text-[#0F4C5C]">support@karazad.ir</span>
+            <span dir="ltr" className="font-medium text-[#0F4C5C]">support@projeazad.ir</span>
           </span>
           <Link href="/projects" className="text-[#0F4C5C] font-bold">
             مشاهده پروژه‌های باز

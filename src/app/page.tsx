@@ -109,7 +109,7 @@ export default async function HomePage() {
               انجام بده
             </h1>
             <p className="text-base md:text-lg text-[var(--muted)] max-w-xl leading-relaxed">
-              بدون درصد معامله — قیمت توافقی، مستقیم با فریلنسر. کارآزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه مستقیم بین طرفین است.
+              بدون درصد معامله — قیمت توافقی، مستقیم با فریلنسر. پروژه‌آزاد پولی بین کاربران جابه‌جا نمی‌کند و تسویه مستقیم بین طرفین است.
             </p>
 
             <HeroSearchForm />
@@ -436,7 +436,7 @@ export default async function HomePage() {
               مریم حسینی — طراح رابط کاربری اپلیکیشن مالی، تحویل ۵ روزه
             </h2>
             <p className="text-sm md:text-base text-[var(--muted)] leading-8">
-              «در کارآزاد مستقیم با کارفرما روی جزئیات دیزاین سیستم صحبت کردم، فایل‌های فیگما را در میزکار تحویل دادم و کل مبلغ توافقی بدون کسر هیچ کارمزدی به دستم رسید.»
+              «در پروژه‌آزاد مستقیم با کارفرما روی جزئیات دیزاین سیستم صحبت کردم، فایل‌های فیگما را در میزکار تحویل دادم و کل مبلغ توافقی بدون کسر هیچ کارمزدی به دستم رسید.»
             </p>
             <Link
               href="/freelancers/user-fl-2"
@@ -553,7 +553,7 @@ export default async function HomePage() {
                     blurDataURL={BLUR_DATA_URL}
                     className="w-6 h-6 rounded-full object-cover"
                   />
-                  <span>{srv.sellerName || "فریلنسر کارآزاد"}</span>
+                  <span>{srv.sellerName || "فریلنسر پروژه‌آزاد"}</span>
                   <span>•</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5" />
@@ -580,7 +580,7 @@ export default async function HomePage() {
               همین حالا پروژه خود را ثبت کنید
             </h2>
             <p className="text-sm text-[#CBD5E1]">
-              ثبت پروژه و ساخت حساب کاربری در کارآزاد کاملاً رایگان است — بدون درصد معامله.
+              ثبت پروژه و ساخت حساب کاربری در پروژه‌آزاد کاملاً رایگان است — بدون درصد معامله.
             </p>
           </div>
           <Link

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "جایگزین پونیشا | کارآزاد — فریلنسری بدون درصد معامله",
+  title: "جایگزین پونیشا | پروژه‌آزاد — فریلنسری بدون درصد معامله",
   description:
-    "دنبال جایگزین پونیشا هستید؟ کارآزاد از هیچ پروژهای درصد نمیگیرد: ثبتنام فقط با موبایل، تماس مستقیم با کارفرما و فریلنسر، ۶ ماه اول کاملاً رایگان.",
+    "دنبال جایگزین پونیشا هستید؟ پروژه‌آزاد از هیچ پروژهای درصد نمیگیرد: ثبتنام فقط با موبایل، تماس مستقیم با کارفرما و فریلنسر، ۶ ماه اول کاملاً رایگان.",
 };
 
 const faqJsonLd = {
@@ -16,12 +16,12 @@ const faqJsonLd = {
       name: "بهترین جایگزین پونیشا کدام است؟",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "بستگی دارد دنبال چه چیزی هستید: اگر «بدون درصد» میخواهید، کارآزاد ۰٪ میگیرد؛ اگر «پرداخت امن» میخواهید، پلتفرمهایی مثل پونیشا و کارلنسر آن را دارند.",
+        text: "بستگی دارد دنبال چه چیزی هستید: اگر «بدون درصد» میخواهید، پروژه‌آزاد ۰٪ میگیرد؛ اگر «پرداخت امن» میخواهید، پلتفرمهایی مثل پونیشا و کارلنسر آن را دارند.",
       },
     },
     {
       "@type": "Question",
-      name: "کارآزاد رایگان است؟",
+      name: "پروژه‌آزاد رایگان است؟",
       acceptedAnswer: {
         "@type": "Answer",
         text: "۶ ماه اول کاملاً رایگان است. بعد از آن، پلن پایه فریلنسر همیشه رایگان میماند و پلن حرفهای با یک حق عضویت ماهیانه ثابت فعال میشود؛ قیمتش ۳۰ روز قبل از شروع پلنها اعلام میشود. ثبت پروژه برای کارفرما همیشه رایگان است.",
@@ -29,15 +29,15 @@ const faqJsonLd = {
     },
     {
       "@type": "Question",
-      name: "در کارآزاد چطور پولم را میگیرم؟",
+      name: "در پروژه‌آزاد چطور پولم را میگیرم؟",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "قیمت پروژه توافقی است و تسویه مستقیم بین شما و طرف مقابل انجام میشود؛ کارآزاد پولی نگه نمیدارد و جابهجا نمیکند.",
+        text: "قیمت پروژه توافقی است و تسویه مستقیم بین شما و طرف مقابل انجام میشود؛ پروژه‌آزاد پولی نگه نمیدارد و جابهجا نمیکند.",
       },
     },
     {
       "@type": "Question",
-      name: "ثبتنام در کارآزاد به ایمیل نیاز دارد؟",
+      name: "ثبتنام در پروژه‌آزاد به ایمیل نیاز دارد؟",
       acceptedAnswer: {
         "@type": "Answer",
         text: "نه. فقط شماره موبایل. ایمیل گرفته نمیشود و احراز هویت هم نیست.",
@@ -64,7 +64,7 @@ export default function PonishaAlternativePage() {
         </p>
 
         <p className="text-base md:text-lg text-[var(--ink)] leading-relaxed">
-          کارآزاد برای همین ساخته شده: همان کار — ثبت پروژه، پیشنهاد، میزکار، تحویل، امتیاز —{" "}
+          پروژه‌آزاد برای همین ساخته شده: همان کار — ثبت پروژه، پیشنهاد، میزکار، تحویل، امتیاز —{" "}
           <strong>بدون اینکه درصدی از معامله کم شود.</strong>
         </p>
       </header>
@@ -90,7 +90,7 @@ export default function PonishaAlternativePage() {
       </section>
 
       <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 md:p-8 shadow-editorial space-y-5">
-        <h2 className="text-2xl font-extrabold text-[var(--ink)]">کارآزاد چه فرقی میکند؟</h2>
+        <h2 className="text-2xl font-extrabold text-[var(--ink)]">پروژه‌آزاد چه فرقی میکند؟</h2>
 
         <div className="overflow-x-auto -mx-2 px-2">
           <table className="w-full text-right border-collapse text-sm md:text-base">
@@ -100,7 +100,7 @@ export default function PonishaAlternativePage() {
                   چیزی که دنبالش هستید
                 </th>
                 <th className="py-3.5 px-4 font-bold text-[var(--brand)] rounded-tl-[10px] w-2/3">
-                  در کارآزاد
+                  در پروژه‌آزاد
                 </th>
               </tr>
             </thead>
@@ -189,21 +189,21 @@ export default function PonishaAlternativePage() {
           </li>
         </ul>
         <p className="p-4 rounded-[12px] bg-[var(--surface-muted)] border border-[var(--border)] text-base text-[var(--ink)] leading-relaxed">
-          تفاوت کارآزاد با همه اینها یک خط است:{" "}
-          <strong>درصد صفر مطلق، نه درصدِ کمتر با پلن پولی.</strong> در بقیه پلتفرمها کارمزد را با خرید عضویت «کم» میکنید؛ در کارآزاد اصلاً کارمزدی نیست که بخواهید کمش کنید.
+          تفاوت پروژه‌آزاد با همه اینها یک خط است:{" "}
+          <strong>درصد صفر مطلق، نه درصدِ کمتر با پلن پولی.</strong> در بقیه پلتفرمها کارمزد را با خرید عضویت «کم» میکنید؛ در پروژه‌آزاد اصلاً کارمزدی نیست که بخواهید کمش کنید.
         </p>
       </section>
 
       <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 md:p-8 shadow-editorial space-y-4">
         <h2 className="text-2xl font-extrabold text-[var(--ink)]">
-          اما صادقانه: کارآزاد چه چیزی ندارد؟
+          اما صادقانه: پروژه‌آزاد چه چیزی ندارد؟
         </h2>
         <ul className="space-y-3 text-base text-[var(--ink)] leading-relaxed list-disc list-inside tabular-nums">
           <li>
-            <strong>پرداخت امن (امانت پول) ندارد.</strong> کارآزاد پولی بین کاربران جابهجا نمیکند؛ قیمت توافقی است و تسویه مستقیم بین خود طرفین انجام میشود. اگر امانتداری پول برایتان شرط اصلی است، پلتفرمهایی که پرداخت امن دارند (مثل پونیشا) آن را دارند و کارآزاد ندارد.
+            <strong>پرداخت امن (امانت پول) ندارد.</strong> پروژه‌آزاد پولی بین کاربران جابهجا نمیکند؛ قیمت توافقی است و تسویه مستقیم بین خود طرفین انجام میشود. اگر امانتداری پول برایتان شرط اصلی است، پلتفرمهایی که پرداخت امن دارند (مثل پونیشا) آن را دارند و پروژه‌آزاد ندارد.
           </li>
           <li>
-            <strong>جامعه کوچکتری دارد.</strong> کارآزاد تازه است و در ۶ ماه اول دنبال رسیدن به ۲۰۰ فریلنسر، ۱۰۰ کارفرما و ۳۰۰ پروژه است. اگر حجم بالای پروژه آماده برایتان مهمتر از کارمزد است، فعلاً جامعه بزرگتر را جای دیگری پیدا میکنید.
+            <strong>جامعه کوچکتری دارد.</strong> پروژه‌آزاد تازه است و در ۶ ماه اول دنبال رسیدن به ۲۰۰ فریلنسر، ۱۰۰ کارفرما و ۳۰۰ پروژه است. اگر حجم بالای پروژه آماده برایتان مهمتر از کارمزد است، فعلاً جامعه بزرگتر را جای دیگری پیدا میکنید.
           </li>
           <li>
             <strong>داوری اختلاف بدون پول است.</strong> اختلاف فقط درباره تحویل و کیفیت کار است و رای آن «ادامه با اصلاح» / «فسخ توافق» / «تکمیل با تایید» است — تقسیم مبلغ در کار نیست، چون پولی دست سایت نیست.
@@ -213,7 +213,7 @@ export default function PonishaAlternativePage() {
 
       <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 md:p-8 shadow-editorial space-y-4">
         <h2 className="text-2xl font-extrabold text-[var(--ink)]">
-          مهاجرت از پونیشا به کارآزاد؛ سه قدم
+          مهاجرت از پونیشا به پروژه‌آزاد؛ سه قدم
         </h2>
         <ol className="space-y-2.5 text-base text-[var(--ink)] leading-relaxed list-decimal list-inside">
           <li>
@@ -248,7 +248,7 @@ export default function PonishaAlternativePage() {
           </li>
         </ol>
         <p className="text-base text-[var(--muted)] leading-relaxed">
-          نیازی نیست حسابتان را جای دیگری ببندید؛ خیلیها هر دو را نگه میدارند و پروژههایی را که کارمزدشان نمیصرفد، در کارآزاد انجام میدهند.
+          نیازی نیست حسابتان را جای دیگری ببندید؛ خیلیها هر دو را نگه میدارند و پروژههایی را که کارمزدشان نمیصرفد، در پروژه‌آزاد انجام میدهند.
         </p>
       </section>
 
@@ -259,35 +259,35 @@ export default function PonishaAlternativePage() {
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 md:p-6 shadow-editorial space-y-2">
             <h3 className="text-lg font-bold text-[var(--ink)]">بهترین جایگزین پونیشا کدام است؟</h3>
             <p className="text-base text-[var(--muted)] leading-relaxed">
-              بستگی دارد دنبال چه چیزی هستید: اگر «بدون درصد» میخواهید، کارآزاد ۰٪ میگیرد؛ اگر «پرداخت امن» میخواهید، پلتفرمهایی مثل پونیشا و کارلنسر آن را دارند. این صفحه هر دو را با عدد نشان داده تا خودتان انتخاب کنید.
+              بستگی دارد دنبال چه چیزی هستید: اگر «بدون درصد» میخواهید، پروژه‌آزاد ۰٪ میگیرد؛ اگر «پرداخت امن» میخواهید، پلتفرمهایی مثل پونیشا و کارلنسر آن را دارند. این صفحه هر دو را با عدد نشان داده تا خودتان انتخاب کنید.
             </p>
           </div>
 
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 md:p-6 shadow-editorial space-y-2">
-            <h3 className="text-lg font-bold text-[var(--ink)]">کارآزاد رایگان است؟</h3>
+            <h3 className="text-lg font-bold text-[var(--ink)]">پروژه‌آزاد رایگان است؟</h3>
             <p className="text-base text-[var(--muted)] leading-relaxed">
               ۶ ماه اول کاملاً رایگان است — بدون هیچ پلن و سقفی. بعد از آن، پلن پایه فریلنسر همیشه رایگان میماند و پلن حرفهای با یک حق عضویت ماهیانه ثابت (بدون درصد) فعال میشود؛ قیمتش ۳۰ روز قبل از شروع پلنها اعلام میشود و ماه اولش برای هر دو طرف رایگان است. ثبت پروژه برای کارفرما همیشه رایگان است.
             </p>
           </div>
 
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 md:p-6 shadow-editorial space-y-2">
-            <h3 className="text-lg font-bold text-[var(--ink)]">در کارآزاد چطور پولم را میگیرم؟</h3>
+            <h3 className="text-lg font-bold text-[var(--ink)]">در پروژه‌آزاد چطور پولم را میگیرم؟</h3>
             <p className="text-base text-[var(--muted)] leading-relaxed">
-              قیمت پروژه توافقی است و تسویه مستقیم بین شما و طرف مقابل انجام میشود؛ کارآزاد پولی نگه نمیدارد، جابهجا نمیکند و در آن دخالتی ندارد.
+              قیمت پروژه توافقی است و تسویه مستقیم بین شما و طرف مقابل انجام میشود؛ پروژه‌آزاد پولی نگه نمیدارد، جابهجا نمیکند و در آن دخالتی ندارد.
             </p>
           </div>
 
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 md:p-6 shadow-editorial space-y-2">
-            <h3 className="text-lg font-bold text-[var(--ink)]">ثبتنام در کارآزاد به ایمیل نیاز دارد؟</h3>
+            <h3 className="text-lg font-bold text-[var(--ink)]">ثبتنام در پروژه‌آزاد به ایمیل نیاز دارد؟</h3>
             <p className="text-base text-[var(--muted)] leading-relaxed">
               نه. فقط شماره موبایل. ایمیل گرفته نمیشود و احراز هویت هم نیست. ورود با موبایل یا نام کاربری انجام میشود.
             </p>
           </div>
 
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 md:p-6 shadow-editorial space-y-2">
-            <h3 className="text-lg font-bold text-[var(--ink)]">آیا کارآزاد مثل پونیشا مسابقه دارد؟</h3>
+            <h3 className="text-lg font-bold text-[var(--ink)]">آیا پروژه‌آزاد مثل پونیشا مسابقه دارد؟</h3>
             <p className="text-base text-[var(--muted)] leading-relaxed">
-              بله — و این یکی از تفاوتهاست: در کارآزاد کارفرما مسابقه میگذارد و فریلنسرها طرح میدهند؛ در پونیشا مسابقه نیست.
+              بله — و این یکی از تفاوتهاست: در پروژه‌آزاد کارفرما مسابقه میگذارد و فریلنسرها طرح میدهند؛ در پونیشا مسابقه نیست.
             </p>
           </div>
         </div>
@@ -301,16 +301,16 @@ export default function PonishaAlternativePage() {
               href="https://karazad.amir-ghadimiiiii.workers.dev/"
               className="text-[var(--brand)] font-bold underline underline-offset-4 hover:text-[var(--accent-interactive)]"
             >
-              خانه کارآزاد
+              خانه پروژه‌آزاد
             </a>{" "}
             — «کار را آزادانه انجام بده، بدون درصد»
           </li>
           <li>
             <Link
-              href="/compare/karazad-vs-ponisha"
+              href="/compare/projeazad-vs-ponisha"
               className="text-[var(--brand)] font-bold underline underline-offset-4 hover:text-[var(--accent-interactive)]"
             >
-              مقایسه کامل کارآزاد و پونیشا
+              مقایسه کامل پروژه‌آزاد و پونیشا
             </Link>
           </li>
           <li>

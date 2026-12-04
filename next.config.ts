@@ -31,6 +31,16 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
+  async redirects() {
+    return [
+      {
+        // تغییر نام برند 2026-12-04: اسلاگ قدیمی مقایسه برای همیشه به اسلاگ جدید می‌رود (301، سئو).
+        source: "/compare/karazad-vs-ponisha",
+        destination: "/compare/projeazad-vs-ponisha",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

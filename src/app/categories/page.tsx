@@ -18,9 +18,9 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "دسته‌بندی پروژه‌های فریلنسری | کارآزاد",
+  title: "دسته‌بندی پروژه‌های فریلنسری | پروژه‌آزاد",
   description:
-    "مشاهده ۸ دسته‌بندی تخصصی پروژه‌ها و خدمات فریلنسری در کارآزاد؛ بدون درصد معامله و با تسویه مستقیم.",
+    "مشاهده ۸ دسته‌بندی تخصصی پروژه‌ها و خدمات فریلنسری در پروژه‌آزاد؛ بدون درصد معامله و با تسویه مستقیم.",
 };
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -62,7 +62,7 @@ export default async function CategoriesIndexPage() {
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-6">
       <div className="space-y-2">
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-          دسته‌بندی‌های تخصصی کارآزاد
+          دسته‌بندی‌های تخصصی پروژه‌آزاد
         </h1>
         <p className="text-sm text-[#64748B]">
           دسته مورد نظر خود را انتخاب کنید تا پروژه‌های باز، خدمات آماده و فریلنسرهای مرتبط را ببینید.

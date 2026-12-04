@@ -62,7 +62,7 @@ export async function POST(request: Request) {
             .set({
               name: fl.name,
               title: fl.title,
-              bio: `${fl.title} با ${fl.completedProjects} پروژه موفق در کارآزاد.`,
+              bio: `${fl.title} با ${fl.completedProjects} پروژه موفق در پروژه‌آزاد.`,
               city: fl.city,
               skills: JSON.stringify(fl.skills),
               ratingAvg: fl.ratingAvg,
@@ -93,8 +93,8 @@ export async function POST(request: Request) {
     await db.insert(users).values([
       {
         id: "user-admin",
-        name: "مدیر کارآزاد",
-        email: "admin@karazad.ir",
+        name: "مدیر پروژه‌آزاد",
+        email: "admin@projeazad.ir",
         passwordHash: adminHash,
         role: "admin",
         isBlocked: 0,
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
       {
         id: "user-employer-1",
         name: "سهراب کریمی",
-        email: "employer@karazad.ir",
+        email: "employer@projeazad.ir",
         passwordHash: testHash,
         role: "employer",
         isBlocked: 0,
@@ -124,7 +124,7 @@ export async function POST(request: Request) {
       {
         id: "user-freelancer-1",
         name: "نیلوفر محمدی",
-        email: "freelancer@karazad.ir",
+        email: "freelancer@projeazad.ir",
         passwordHash: testHash,
         role: "freelancer",
         isBlocked: 0,
@@ -142,12 +142,12 @@ export async function POST(request: Request) {
     const sampleFreelancers = realisticFreelancers.map((fl) => ({
       id: fl.id,
       name: fl.name,
-      email: `${fl.id}@karazad.ir`,
+      email: `${fl.id}@projeazad.ir`,
       passwordHash: testHash,
       role: "freelancer",
       isBlocked: 0,
       title: fl.title,
-      bio: `${fl.title} با ${fl.completedProjects} پروژه موفق در کارآزاد.`,
+      bio: `${fl.title} با ${fl.completedProjects} پروژه موفق در پروژه‌آزاد.`,
       city: fl.city,
       skills: JSON.stringify(fl.skills),
       ratingAvg: fl.ratingAvg,

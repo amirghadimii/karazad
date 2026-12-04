@@ -1,4 +1,4 @@
-# کارآزاد — فاز امنیت + عملکرد + PWA (سینیور فول‌استک)
+# پروژه‌آزاد — فاز امنیت + عملکرد + PWA (سینیور فول‌استک)
 
 **دستور کاربر 2026-12-04 ~02:18:** «همه مراحل ساخت این PWA کامله؟؟ نه امنیت داره نه پرفورمنس بهینست — یک سینیور فول‌استک فازبندی کنه، تسک‌بندی کنه، بده آنتی بزنه، ممیزی بگیره.»
 **وضعیت ممیزی سینیور (Muse، 2026-12-04 ~02:20، از روی main + سایت زنده):** نه، کامل نیست — و این‌ها با دلیل‌اند، نه با حدس:
@@ -18,7 +18,7 @@
 | B1 | **PWA اصلاً ساخته نشده** — نه manifest، نه Service Worker، نه آیکون ۱۹۲/۵۱۲ | درختی ریپو: صفر فایل manifest/sw/workbox؛ زنده: `/manifest.webmanifest`، `/manifest.json`، `/sw.js`، `/icon-192.png` همه 404. نصب‌پذیر نیست، آفلاین ندارد. |
 | B2 | **تصویر بهینه نیست** — `<img>` خام با `loading="lazy"`، نه `next/image` | بدون AVIF/WebP، بدون `sizes`، بدون placeholder؛ آواتارها/کاورها JPG خام‌اند. |
 | B3 | **صفحه‌ها force-dynamic‌اند، بدون کش** — هر درخواست D1 را می‌خواند | HTML خانه `Cache-Control: private, no-cache`؛ لیست پروژه‌ها فیلتر/صفحه‌بندی سمت سرور ندارد (فیلتر درون‌حافظه‌ای روی کل جدول — ممیزی بکند). |
-| B4 | **سئوی تکنیکال خالی است** — مشخصات آماده در `seo/karazad-technical-seo-spec.md` | بدون sitemap/robots واقعی، بدون canonical/OG/JSON-LD، لاگین indexable، عنوان تکراری ۴۰۴. (این فاز را کاربر 09:25 نگه داشت — «نه»؛ اجرای آن جدا از این فاز و فقط با دستور تازه کاربر.) |
+| B4 | **سئوی تکنیکال خالی است** — مشخصات آماده در `seo/projeazad-technical-seo-spec.md` | بدون sitemap/robots واقعی، بدون canonical/OG/JSON-LD، لاگین indexable، عنوان تکراری ۴۰۴. (این فاز را کاربر 09:25 نگه داشت — «نه»؛ اجرای آن جدا از این فاز و فقط با دستور تازه کاربر.) |
 | B5 | **زمان پاسخ خانه ۰٫۸ تا ۱٫۳ ثانیه** (curl، سه بار) + HTML ‏۱۰۳KB | بدون اندازه‌گیری Lighthouse؛ هدف: LCP زیر ۲٫۵ ثانیه موبایل. |
 
 **نکته‌های مثبت موجود (خراب نکن):** bcrypt برای رمز (حداقل ۸ کاراکتر)؛ کوکی `httpOnly` + `sameSite: lax`؛ چک کاربر بلاک‌شده در `getCurrentUser`؛ صفحات خصوصی برای مهمان ۳۰۷ به لاگین می‌روند؛ فونت وزیرمتن self-hosted؛ تصاویر local با lazy.
@@ -110,7 +110,7 @@
 ## S3 — PWA (بعد از S2)
 
 ### S3.1 مانیفست
-- `public/manifest.webmanifest`: `name: "کارآزاد"`, `short_name: "کارآزاد"`, `description` فارسی (بدون درصد، بدون ادعای ساختگی)، `start_url: "/"`, `display: "standalone"`, `dir: "rtl"`, `lang: "fa"`, `theme_color: "#0F4C5C"`, `background_color: "#FAF7F2"`, آیکون‌های ۱۹۲/۵۱۲ + maskable + apple-touch-icon.
+- `public/manifest.webmanifest`: `name: "پروژه‌آزاد"`, `short_name: "پروژه‌آزاد"`, `description` فارسی (بدون درصد، بدون ادعای ساختگی)، `start_url: "/"`, `display: "standalone"`, `dir: "rtl"`, `lang: "fa"`, `theme_color: "#0F4C5C"`, `background_color: "#FAF7F2"`, آیکون‌های ۱۹۲/۵۱۲ + maskable + apple-touch-icon.
 - **چک QA:** `/manifest.webmanifest` باید 200 با `Content-Type: application/manifest+json` بدهد؛ فیلدهای بالا همه حاضر باشند.
 
 ### S3.2 آیکون‌ها

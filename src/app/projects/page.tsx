@@ -12,9 +12,9 @@ import { queryProjectsPage } from "@/lib/projects-query";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "پروژه‌های فریلنسری | کارآزاد",
+  title: "پروژه‌های فریلنسری | پروژه‌آزاد",
   description:
-    "جست‌وجو و مشاهده پروژه‌های باز در کارآزاد؛ ارسال پیشنهاد مستقیم و بدون درصد معامله.",
+    "جست‌وجو و مشاهده پروژه‌های باز در پروژه‌آزاد؛ ارسال پیشنهاد مستقیم و بدون درصد معامله.",
 };
 
 const PAGE_SIZE = 6;
@@ -76,7 +76,7 @@ export default async function ProjectsPage({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-[32px] font-extrabold text-[var(--ink)]">
-            پروژه‌های کارآزاد
+            پروژه‌های پروژه‌آزاد
           </h1>
           <p className="text-sm text-[var(--muted)] tabular-nums">
             {totalCount.toLocaleString("fa-IR")} پروژه ثبت‌شده — قیمت توافقی، بدون درصد معامله

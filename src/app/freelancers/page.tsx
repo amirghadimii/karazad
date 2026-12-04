@@ -11,9 +11,9 @@ import { Star, MapPin, CheckCircle2, Search, ChevronRight, ChevronLeft } from "l
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "فریلنسرهای کارآزاد | استخدام مستقیم متخصصان",
+  title: "فریلنسرهای پروژه‌آزاد | استخدام مستقیم متخصصان",
   description:
-    "مشاهده پروفایل، امتیاز و نمونه‌کارهای فریلنسرهای کارآزاد؛ همکاری مستقیم بدون درصد معامله.",
+    "مشاهده پروفایل، امتیاز و نمونه‌کارهای فریلنسرهای پروژه‌آزاد؛ همکاری مستقیم بدون درصد معامله.",
 };
 
 const PAGE_SIZE = 9;
@@ -99,7 +99,7 @@ export default async function FreelancersPage({
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-10 space-y-8">
       <div className="space-y-1">
         <h1 className="text-2xl md:text-[32px] font-extrabold text-[var(--ink)]">
-          فریلنسرهای کارآزاد
+          فریلنسرهای پروژه‌آزاد
         </h1>
         <p className="text-sm text-[var(--muted)] tabular-nums">
           {totalCount.toLocaleString("fa-IR")} فریلنسر فعال — دعوت مستقیم، بدون درصد معامله

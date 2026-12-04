@@ -27,7 +27,7 @@ export default function SignupPage() {
       return;
     }
     if (!acceptTerms) {
-      setError("لطفاً قوانین و حریم خصوصی کارآزاد را بپذیرید.");
+      setError("لطفاً قوانین و حریم خصوصی پروژه‌آزاد را بپذیرید.");
       return;
     }
 
@@ -56,7 +56,7 @@ export default function SignupPage() {
     <div className="max-w-md mx-auto px-4 py-12">
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-6 shadow-editorial">
         <div className="space-y-1">
-          <h1 className="text-xl font-bold text-[#0F172A]">ثبت‌نام در کارآزاد</h1>
+          <h1 className="text-xl font-bold text-[#0F172A]">ثبت‌نام در پروژه‌آزاد</h1>
           <p className="text-sm text-[#64748B]">
             حساب رایگان بسازید؛ بدون درصد معامله.
           </p>
@@ -177,7 +177,7 @@ export default function SignupPage() {
               <Link href="/privacy" className="text-[#0F4C5C] font-medium underline">
                 حریم خصوصی
               </Link>{" "}
-              کارآزاد را می‌پذیرم.
+              پروژه‌آزاد را می‌پذیرم.
             </span>
           </label>
 

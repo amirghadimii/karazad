@@ -11,7 +11,7 @@ import { LazyWorkspaceClient as WorkspaceClient } from "@/components/DynamicClie
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "میزکار پروژه | کارآزاد",
+  title: "میزکار پروژه | پروژه‌آزاد",
 };
 
 export default async function WorkspacePage({
