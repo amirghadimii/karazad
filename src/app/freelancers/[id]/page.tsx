@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
-import { users, services, reviews } from "@/db/schema";
+import { users, services, reviews, projects } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import DirectContact from "@/components/DirectContact";
+import InviteFreelancerDialog from "@/components/InviteFreelancerDialog";
 import { LazyFreelancerProfileClient as FreelancerProfileClient } from "@/components/DynamicClients";
 import { getAvatarUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
-import { Star, MapPin, CheckCircle2, Send, Clock } from "lucide-react";
+import { Star, MapPin, CheckCircle2, Clock } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +56,24 @@ export default async function FreelancerDetailPage({
       .where(eq(reviews.revieweeId, freelancer.id))
       .orderBy(desc(reviews.createdAt)),
   ]);
+
+  // The employer's open public projects, for the invite dialog.
+  const openProjects =
+    currentUser?.role === "employer"
+      ? await db
+          .select({ id: projects.id, title: projects.title })
+          .from(projects)
+          .where(
+            and(
+              eq(projects.employerId, currentUser.id),
+              eq(projects.status, "open"),
+              eq(projects.isPrivate, 0),
+              isNull(projects.deletedAt)
+            )
+          )
+          .orderBy(desc(projects.createdAt))
+          .limit(20)
+      : [];
 
   let skills: string[] = [];
   try {
@@ -120,13 +139,13 @@ export default async function FreelancerDetailPage({
             </div>
           </div>
         </div>
-        <Link
-          href="/new-project"
-          className="h-11 px-6 rounded-[8px] bg-[var(--brand)] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:opacity-95 shrink-0"
-        >
-          <Send className="w-4 h-4" />
-          دعوت به پروژه
-        </Link>
+        <InviteFreelancerDialog
+          freelancerId={freelancer.id}
+          freelancerName={freelancer.name}
+          isLoggedIn={Boolean(currentUser)}
+          isEmployer={currentUser?.role === "employer"}
+          openProjects={openProjects}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -185,13 +204,14 @@ export default async function FreelancerDetailPage({
             isLoggedIn={Boolean(currentUser)}
           />
 
-          <Link
-            href="/new-project"
-            className="h-11 w-full rounded-[8px] bg-[var(--brand)] text-white text-sm font-bold inline-flex items-center justify-center gap-2 hover:opacity-95"
-          >
-            <Send className="w-4 h-4" />
-            دعوت به پروژه
-          </Link>
+          <InviteFreelancerDialog
+            freelancerId={freelancer.id}
+            freelancerName={freelancer.name}
+            isLoggedIn={Boolean(currentUser)}
+            isEmployer={currentUser?.role === "employer"}
+            openProjects={openProjects}
+            wide
+          />
         </aside>
 
         <div className="lg:col-span-2">

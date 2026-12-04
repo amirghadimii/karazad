@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 interface CategoryOption {
@@ -8,10 +8,20 @@ interface CategoryOption {
   name: string;
 }
 
+export interface FreelancerOption {
+  id: string;
+  name: string;
+  title?: string | null;
+  ratingAvg?: number;
+  completedProjects?: number;
+}
+
 export default function NewProjectForm({
   categories,
+  initialFreelancer,
 }: {
   categories: CategoryOption[];
+  initialFreelancer?: FreelancerOption | null;
 }) {
   const router = useRouter();
   const [title, setTitle] = useState("");
@@ -21,8 +31,47 @@ export default function NewProjectForm({
   const [budgetMax, setBudgetMax] = useState("");
   const [deadline, setDeadline] = useState("");
   const [skillsText, setSkillsText] = useState("");
+  const [isPrivate, setIsPrivate] = useState(Boolean(initialFreelancer));
+  const [freelancerQuery, setFreelancerQuery] = useState(
+    initialFreelancer?.name || ""
+  );
+  const [freelancerResults, setFreelancerResults] = useState<FreelancerOption[]>([]);
+  const [selectedFreelancer, setSelectedFreelancer] =
+    useState<FreelancerOption | null>(initialFreelancer || null);
+  const [searching, setSearching] = useState(false);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isPrivate) return;
+    if (selectedFreelancer && freelancerQuery === selectedFreelancer.name) {
+      setFreelancerResults([]);
+      return;
+    }
+    if (freelancerQuery.trim().length < 2) {
+      setFreelancerResults([]);
+      return;
+    }
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(async () => {
+      setSearching(true);
+      try {
+        const res = await fetch(
+          `/api/freelancers/search?q=${encodeURIComponent(freelancerQuery.trim())}`
+        );
+        const data = (await res.json()) as { freelancers?: FreelancerOption[] };
+        setFreelancerResults(res.ok ? data.freelancers || [] : []);
+      } catch {
+        setFreelancerResults([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 300);
+    return () => {
+      if (searchTimer.current) clearTimeout(searchTimer.current);
+    };
+  }, [freelancerQuery, isPrivate, selectedFreelancer]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,6 +89,10 @@ export default function NewProjectForm({
     }
     if (deadline && new Date(deadline).getTime() <= Date.now()) {
       setError("مهلت انجام پروژه باید در آینده باشد.");
+      return;
+    }
+    if (isPrivate && !selectedFreelancer) {
+      setError("برای پروژه خصوصی، یک فریلنسر انتخاب کنید.");
       return;
     }
 
@@ -63,6 +116,8 @@ export default function NewProjectForm({
           budgetMax: maxB,
           deadline: deadline ? new Date(deadline).toISOString() : undefined,
           skills,
+          isPrivate,
+          invitedFreelancerId: isPrivate ? selectedFreelancer?.id : undefined,
         }),
       });
       const data = (await res.json()) as { id?: string; error?: string };
@@ -190,6 +245,105 @@ export default function NewProjectForm({
           {error}
         </div>
       )}
+
+      <div className="p-4 rounded-[12px] border border-[#E2E8F0] bg-[#F8FAFC] space-y-3">
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={isPrivate}
+            onChange={(e) => {
+              setIsPrivate(e.target.checked);
+              if (!e.target.checked) {
+                setSelectedFreelancer(null);
+                setFreelancerQuery("");
+                setFreelancerResults([]);
+              }
+            }}
+            className="mt-1 w-4 h-4 accent-[#0F4C5C]"
+          />
+          <span>
+            <span className="block text-sm font-bold text-[#0F172A]">
+              پروژه خصوصی
+            </span>
+            <span className="block text-xs text-[#64748B] leading-6">
+              فقط فریلنسر انتخاب‌شده این پروژه را می‌بیند و دعوت‌نامه دریافت
+              می‌کند؛ پروژه خصوصی در لیست عمومی پروژه‌ها نمایش داده نمی‌شود.
+            </span>
+          </span>
+        </label>
+
+        {isPrivate && (
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-[#0F172A]">
+              فریلنسر دعوت‌شده (جست‌وجو با نام یا موبایل)
+            </label>
+            {selectedFreelancer ? (
+              <div className="flex items-center justify-between gap-2 p-3 rounded-[10px] border border-[#0F4C5C] bg-white">
+                <span className="text-sm font-bold text-[#0F172A]">
+                  {selectedFreelancer.name}
+                  {selectedFreelancer.title ? ` — ${selectedFreelancer.title}` : ""}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedFreelancer(null);
+                    setFreelancerQuery("");
+                  }}
+                  className="text-xs font-bold text-[#DC2626]"
+                >
+                  حذف انتخاب
+                </button>
+              </div>
+            ) : (
+              <div className="relative">
+                <input
+                  type="text"
+                  value={freelancerQuery}
+                  onChange={(e) => setFreelancerQuery(e.target.value)}
+                  placeholder="نام یا موبایل فریلنسر را بنویسید..."
+                  className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm bg-white focus:outline-none focus:border-[#0F4C5C]"
+                />
+                {searching && (
+                  <p className="text-xs text-[#64748B] mt-1">در حال جست‌وجو...</p>
+                )}
+                {freelancerResults.length > 0 && (
+                  <div className="absolute z-10 mt-1 w-full rounded-[10px] border border-[#E2E8F0] bg-white shadow-lg overflow-hidden">
+                    {freelancerResults.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedFreelancer(f);
+                          setFreelancerQuery(f.name);
+                          setFreelancerResults([]);
+                        }}
+                        className="w-full text-right px-3 py-2.5 hover:bg-[#F8FAFC] text-sm"
+                      >
+                        <span className="font-bold text-[#0F172A]">{f.name}</span>
+                        {f.title ? (
+                          <span className="text-[#64748B]"> — {f.title}</span>
+                        ) : null}
+                        <span className="block text-xs text-[#64748B] tabular-nums">
+                          امتیاز {f.ratingAvg?.toLocaleString("fa-IR") ?? "۰"} —{" "}
+                          {f.completedProjects?.toLocaleString("fa-IR") ?? "۰"} پروژه
+                          موفق
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {freelancerQuery.trim().length >= 2 &&
+                  !searching &&
+                  freelancerResults.length === 0 && (
+                    <p className="text-xs text-[#64748B] mt-1">
+                      فریلنسری با این مشخصات پیدا نشد.
+                    </p>
+                  )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       <button
         type="submit"

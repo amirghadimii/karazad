@@ -68,7 +68,13 @@ export default async function HomePage() {
     db
       .select({ value: count() })
       .from(projects)
-      .where(and(isNull(projects.deletedAt), eq(projects.status, "completed"))),
+      .where(
+        and(
+          isNull(projects.deletedAt),
+          eq(projects.status, "completed"),
+          eq(projects.isPrivate, 0)
+        )
+      ),
     db.select({ projectId: proposals.projectId }).from(proposals),
     db
       .select({

@@ -80,6 +80,7 @@ export default async function CategoryLandingPage({
         and(
           eq(projects.categoryId, category.id),
           eq(projects.status, "open"),
+          eq(projects.isPrivate, 0),
           isNull(projects.deletedAt)
         )
       )

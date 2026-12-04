@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { eq, count } from "drizzle-orm";
+import { and, eq, count } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, categories, proposals, users, agreements } from "@/db/schema";
+import { projects, categories, proposals, users, agreements, invitations } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import ProposalForm from "@/components/ProposalForm";
+import PrivateProjectInviteBanner from "@/components/PrivateProjectInviteBanner";
 import DirectContact from "@/components/DirectContact";
 import { Briefcase, Calendar, Tag } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
@@ -29,6 +30,18 @@ export async function generateMetadata({
     .limit(1);
 
   if (!project) return { title: "پروژه یافت نشد | پروژه‌آزاد" };
+  // A private project must not leak its title/description to strangers,
+  // even through page metadata.
+  if (project.isPrivate === 1) {
+    const currentUser = await getCurrentUser();
+    const isParty =
+      currentUser?.id === project.employerId ||
+      currentUser?.id === project.invitedFreelancerId ||
+      currentUser?.role === "admin";
+    if (!isParty) {
+      return { title: "پروژه خصوصی | پروژه‌آزاد" };
+    }
+  }
   return {
     title: `${project.title} | پروژه‌آزاد`,
     description: project.description.slice(0, 150),
@@ -64,12 +77,45 @@ export default async function ProjectDetailPage({
     db.select().from(agreements).where(eq(agreements.projectId, project.id)).limit(1),
   ]);
 
-  // Direct contact (Phase 1): only after a proposal is accepted (an
-  // agreement exists) and only for the two parties — each sees the
-  // OTHER party's phone. Guests and non-parties see nothing here.
+  // Private projects are visible only to the two parties (employer, invited
+  // or agreed freelancer) and admins — strangers get a 404.
   const isEmployer = currentUser?.id === project.employerId;
   const isAcceptedFreelancer =
     Boolean(currentUser) && agreement?.freelancerId === currentUser?.id;
+  const isInvitedFreelancer =
+    Boolean(currentUser) &&
+    project.isPrivate === 1 &&
+    project.invitedFreelancerId === currentUser?.id;
+  const isPrivateParty =
+    project.isPrivate !== 1 ||
+    isEmployer ||
+    isAcceptedFreelancer ||
+    isInvitedFreelancer ||
+    currentUser?.role === "admin";
+  if (!isPrivateParty) {
+    notFound();
+  }
+
+  // Pending invitation for the invited freelancer, to answer in place.
+  let pendingInvitation: { id: string } | null = null;
+  if (isInvitedFreelancer && project.status === "open" && currentUser) {
+    const [inv] = await db
+      .select({ id: invitations.id })
+      .from(invitations)
+      .where(
+        and(
+          eq(invitations.projectId, project.id),
+          eq(invitations.freelancerId, currentUser.id),
+          eq(invitations.status, "pending")
+        )
+      )
+      .limit(1);
+    pendingInvitation = inv || null;
+  }
+
+  // Direct contact (Phase 1): only after a proposal is accepted (an
+  // agreement exists) and only for the two parties — each sees the
+  // OTHER party's phone. Guests and non-parties see nothing here.
   const counterpartyId =
     agreement && isEmployer
       ? agreement.freelancerId
@@ -207,7 +253,14 @@ export default async function ProjectDetailPage({
         />
       )}
 
-      {project.status === "open" && (
+      {pendingInvitation && (
+        <PrivateProjectInviteBanner
+          invitationId={pendingInvitation.id}
+          projectTitle={project.title}
+        />
+      )}
+
+      {project.status === "open" && project.isPrivate !== 1 && (
         <ProposalForm projectId={project.id} isLoggedIn={Boolean(currentUser)} />
       )}
     </div>

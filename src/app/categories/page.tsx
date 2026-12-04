@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, services, users } from "@/db/schema";
 import {
@@ -41,7 +41,7 @@ export default async function CategoriesIndexPage() {
     db
       .select({ categoryId: projects.categoryId })
       .from(projects)
-      .where(isNull(projects.deletedAt)),
+      .where(and(isNull(projects.deletedAt), eq(projects.isPrivate, 0))),
     db.select({ categoryId: services.categoryId }).from(services),
     db
       .select({ title: users.title, bio: users.bio })

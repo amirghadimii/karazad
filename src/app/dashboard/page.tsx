@@ -4,12 +4,13 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, proposals, invitations, notifications, agreements } from "@/db/schema";
+import { projects, proposals, invitations, notifications, agreements, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
 import LogoutButton from "@/components/LogoutButton";
+import InvitationList, { type InvitationView } from "@/components/InvitationList";
 import { Bell, Briefcase, Mail, FileText, ShieldCheck, MessageSquare } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -76,6 +77,45 @@ export default async function DashboardPage() {
       .from(proposals)
       .where(inArray(proposals.projectId, projectIds))
       .orderBy(desc(proposals.createdAt));
+  }
+
+  // Enrich invitations with the project title and the other party's name so
+  // the freelancer can answer them from the dashboard.
+  let invitationViews: InvitationView[] = [];
+  if (myInvitations.length > 0) {
+    const invProjectIds = [...new Set(myInvitations.map((i) => i.projectId))];
+    const invUserIds = [
+      ...new Set(
+        myInvitations.map((i) =>
+          user.role === "employer" ? i.freelancerId : i.employerId
+        )
+      ),
+    ];
+    const [invProjects, invUsers] = await Promise.all([
+      db
+        .select({ id: projects.id, title: projects.title, status: projects.status })
+        .from(projects)
+        .where(inArray(projects.id, invProjectIds)),
+      db
+        .select({ id: users.id, name: users.name })
+        .from(users)
+        .where(inArray(users.id, invUserIds)),
+    ]);
+    const projectMap = new Map(invProjects.map((p) => [p.id, p]));
+    const userMap = new Map(invUsers.map((u) => [u.id, u.name]));
+    invitationViews = myInvitations.map((inv) => ({
+      id: inv.id,
+      message: inv.message,
+      status: inv.status,
+      createdAt: inv.createdAt,
+      projectId: inv.projectId,
+      projectTitle: projectMap.get(inv.projectId)?.title || "پروژه",
+      projectStatus: projectMap.get(inv.projectId)?.status || "",
+      otherName:
+        userMap.get(
+          user.role === "employer" ? inv.freelancerId : inv.employerId
+        ) || "کاربر پروژه‌آزاد",
+    }));
   }
 
   return (
@@ -300,13 +340,7 @@ export default async function DashboardPage() {
               <p className="text-xs text-[var(--muted)]">دعوتی وجود ندارد.</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {myInvitations.map((inv) => (
-                <div key={inv.id} className="p-3 rounded-[10px] border border-[var(--border)] text-xs">
-                  {inv.message}
-                </div>
-              ))}
-            </div>
+            <InvitationList invitations={invitationViews} viewerRole={user.role} />
           )}
         </section>
 

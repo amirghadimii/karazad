@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects } from "@/db/schema";
+import { invitations, notifications, projects, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { queryProjectsPage } from "@/lib/projects-query";
 
@@ -38,6 +39,8 @@ export async function POST(request: Request) {
     budgetMax?: number;
     deadline?: string;
     skills?: string[];
+    isPrivate?: boolean;
+    invitedFreelancerId?: string;
   };
 
   if (!body.title || body.title.trim().length < 10) {
@@ -57,6 +60,41 @@ export async function POST(request: Request) {
   const now = new Date().toISOString();
   const deadline = body.deadline || new Date(Date.now() + 14 * 86400000).toISOString();
 
+  // A private project is defined for exactly one freelancer: validate the
+  // invitee and create the invitation + notification with the project.
+  const isPrivate = body.isPrivate === true;
+  let invitedFreelancer: { id: string; name: string } | null = null;
+  if (isPrivate) {
+    if (!body.invitedFreelancerId) {
+      return NextResponse.json(
+        { error: "برای پروژه خصوصی، یک فریلنسر انتخاب کنید." },
+        { status: 400 }
+      );
+    }
+    if (body.invitedFreelancerId === user.id) {
+      return NextResponse.json(
+        { error: "نمی‌توانید خودتان را دعوت کنید." },
+        { status: 400 }
+      );
+    }
+    const db = await getDb();
+    const [freelancer] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, body.invitedFreelancerId))
+      .limit(1);
+    if (!freelancer || freelancer.deletedAt) {
+      return NextResponse.json({ error: "فریلنسر یافت نشد." }, { status: 404 });
+    }
+    if (freelancer.role !== "freelancer" || freelancer.isBlocked === 1) {
+      return NextResponse.json(
+        { error: "کاربر انتخاب‌شده فریلنسر فعال نیست." },
+        { status: 400 }
+      );
+    }
+    invitedFreelancer = freelancer;
+  }
+
   const db = await getDb();
   await db.insert(projects).values({
     id,
@@ -72,9 +110,31 @@ export async function POST(request: Request) {
     skills: JSON.stringify(body.skills || []),
     status: "open",
     revisionCount: 0,
-    isPrivate: 0,
+    isPrivate: isPrivate ? 1 : 0,
+    invitedFreelancerId: invitedFreelancer ? invitedFreelancer.id : null,
     createdAt: now,
   });
 
-  return NextResponse.json({ id, status: "open" }, { status: 201 });
+  if (invitedFreelancer) {
+    await db.insert(invitations).values({
+      id: crypto.randomUUID(),
+      employerId: user.id,
+      freelancerId: invitedFreelancer.id,
+      projectId: id,
+      message: `پروژه خصوصی «${body.title.trim()}» برای شما تعریف شد. برای مشاهده و پاسخ، به داشبورد بروید.`,
+      status: "pending",
+      createdAt: now,
+    });
+    await db.insert(notifications).values({
+      id: crypto.randomUUID(),
+      userId: invitedFreelancer.id,
+      title: "دعوت به پروژه خصوصی",
+      body: `${user.name} یک پروژه خصوصی «${body.title.trim()}» برای شما تعریف کرد.`,
+      link: "/dashboard",
+      isRead: 0,
+      createdAt: now,
+    });
+  }
+
+  return NextResponse.json({ id, status: "open", isPrivate }, { status: 201 });
 }

@@ -34,7 +34,7 @@ export async function queryProjectsPage(opts: ProjectQueryOptions) {
   const limit = Math.min(50, Math.max(1, Number(opts.limit) || 12));
   const requestedPage = Math.max(1, Number(opts.page) || 1);
 
-  const conditions = [isNull(projects.deletedAt)];
+  const conditions = [isNull(projects.deletedAt), eq(projects.isPrivate, 0)];
   if (q) {
     conditions.push(
       or(like(projects.title, `%${q}%`), like(projects.description, `%${q}%`))!
