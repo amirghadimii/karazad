@@ -3,6 +3,7 @@ import "./globals.css";
 import Link from "next/link";
 import HeaderNav from "@/components/HeaderNav";
 import DeferredStyles from "@/components/DeferredStyles";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
         <DeferredStyles />
+        <ServiceWorkerRegister />
         <HeaderNav isAdmin={user?.role === "admin"} isLoggedIn={Boolean(user)} />
 
         <main className="flex-1">{children}</main>
