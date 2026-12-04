@@ -4,6 +4,7 @@ import Link from "next/link";
 import HeaderNav from "@/components/HeaderNav";
 import DeferredStyles from "@/components/DeferredStyles";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import InstallPromptBanner from "@/components/InstallPromptBanner";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
@@ -21,6 +22,10 @@ export default async function RootLayout({
   return (
     <html lang="fa" dir="rtl">
       <head>
+        <meta name="theme-color" content="#0F4C5C" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="پروژه‌آزاد" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link
@@ -41,6 +46,7 @@ export default async function RootLayout({
       <body className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--ink)]">
         <DeferredStyles />
         <ServiceWorkerRegister />
+        <InstallPromptBanner />
         <HeaderNav isAdmin={user?.role === "admin"} isLoggedIn={Boolean(user)} />
 
         <main className="flex-1">{children}</main>
