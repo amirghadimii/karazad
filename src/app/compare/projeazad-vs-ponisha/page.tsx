@@ -48,7 +48,7 @@ const faqJsonLd = {
       name: "در پروژه‌آزاد چطور با طرف مقابل تماس بگیرم؟",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "هم درون برنامه (تماس درونبرنامهای در میزکار پروژه) و هم با گوشی — شماره موبایل طرف مقابل نمایش داده میشود.",
+        text: "از طریق چت داخل سایت در میزکار پروژه و تماس تلفنی مستقیم — شماره موبایل طرف مقابل نمایش داده میشود.",
       },
     },
   ],
@@ -177,7 +177,7 @@ export default function CompareProjeAzadVsPonishaPage() {
                   چت داخل سایت؛ اطلاعات تماس تا قبل از توافق نمایش داده نمیشود
                 </td>
                 <td className="py-3.5 px-4 text-[var(--ink)] align-top">
-                  چت داخل سایت + <strong>تماس درونبرنامهای</strong> + تماس تلفنی — شماره موبایل نمایش داده میشود
+                  چت داخل سایت + تماس تلفنی — شماره موبایل نمایش داده میشود
                 </td>
               </tr>
               <tr>
@@ -355,7 +355,7 @@ export default function CompareProjeAzadVsPonishaPage() {
           <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-5 md:p-6 shadow-editorial space-y-2">
             <h3 className="text-lg font-bold text-[var(--ink)]">در پروژه‌آزاد چطور با طرف مقابل تماس بگیرم؟</h3>
             <p className="text-base text-[var(--muted)] leading-relaxed">
-              هم درون برنامه (تماس درونبرنامهای در میزکار پروژه) و هم با گوشی — شماره موبایل طرف مقابل نمایش داده میشود.
+              از طریق چت داخل سایت در میزکار پروژه و تماس تلفنی مستقیم — شماره موبایل طرف مقابل نمایش داده میشود.
             </p>
           </div>
         </div>

@@ -138,7 +138,7 @@ export default function PonishaAlternativePage() {
               <tr>
                 <td className="py-3.5 px-4 font-semibold text-[var(--ink)] align-top">تماس با طرف مقابل</td>
                 <td className="py-3.5 px-4 text-[var(--ink)] align-top">
-                  چت داخل سایت + <strong>تماس درونبرنامهای</strong> + تماس تلفنی — شماره موبایل نمایش داده میشود
+                  چت داخل سایت + تماس تلفنی — شماره موبایل نمایش داده میشود
                 </td>
               </tr>
               <tr>
