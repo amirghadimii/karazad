@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -29,25 +29,33 @@ export const categories = sqliteTable("categories", {
   description: text("description").notNull(),
 });
 
-export const projects = sqliteTable("projects", {
-  id: text("id").primaryKey(),
-  employerId: text("employer_id").notNull(),
-  title: text("title").notNull(),
-  slug: text("slug").notNull().unique(),
-  categoryId: text("category_id").notNull(),
-  description: text("description").notNull(),
-  budgetMin: integer("budget_min").notNull(),
-  budgetMax: integer("budget_max").notNull(),
-  budgetType: text("budget_type").notNull().default("fixed"), // fixed | hourly
-  deadline: text("deadline").notNull(),
-  skills: text("skills").notNull().default("[]"),
-  status: text("status").notNull().default("open"), // open | in_progress | pending_review | revision_requested | disputed | completed | cancelled | closed
-  revisionCount: integer("revision_count").notNull().default(0),
-  isPrivate: integer("is_private").notNull().default(0),
-  invitedFreelancerId: text("invited_freelancer_id"),
-  createdAt: text("created_at").notNull(),
-  deletedAt: text("deleted_at"),
-});
+export const projects = sqliteTable(
+  "projects",
+  {
+    id: text("id").primaryKey(),
+    employerId: text("employer_id").notNull(),
+    title: text("title").notNull(),
+    slug: text("slug").notNull().unique(),
+    categoryId: text("category_id").notNull(),
+    description: text("description").notNull(),
+    budgetMin: integer("budget_min").notNull(),
+    budgetMax: integer("budget_max").notNull(),
+    budgetType: text("budget_type").notNull().default("fixed"), // fixed | hourly
+    deadline: text("deadline").notNull(),
+    skills: text("skills").notNull().default("[]"),
+    status: text("status").notNull().default("open"), // open | in_progress | pending_review | revision_requested | disputed | completed | cancelled | closed
+    revisionCount: integer("revision_count").notNull().default(0),
+    isPrivate: integer("is_private").notNull().default(0),
+    invitedFreelancerId: text("invited_freelancer_id"),
+    createdAt: text("created_at").notNull(),
+    deletedAt: text("deleted_at"),
+  },
+  (table) => [
+    index("idx_projects_status").on(table.status),
+    index("idx_projects_category_id").on(table.categoryId),
+    index("idx_projects_created_at").on(table.createdAt),
+  ]
+);
 
 export const proposals = sqliteTable("proposals", {
   id: text("id").primaryKey(),

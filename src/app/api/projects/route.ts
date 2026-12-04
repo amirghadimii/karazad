@@ -1,17 +1,27 @@
 import { NextResponse } from "next/server";
-import { desc, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { projects } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { queryProjectsPage } from "@/lib/projects-query";
 
-export async function GET() {
-  const db = await getDb();
-  const list = await db
-    .select()
-    .from(projects)
-    .where(isNull(projects.deletedAt))
-    .orderBy(desc(projects.createdAt));
-  return NextResponse.json({ projects: list });
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const sp = url.searchParams;
+  const result = await queryProjectsPage({
+    q: sp.get("q") || undefined,
+    category: sp.get("category") || undefined,
+    status: sp.get("status") || undefined,
+    minBudget: sp.get("minBudget") ? Number(sp.get("minBudget")) : undefined,
+    maxBudget: sp.get("maxBudget") ? Number(sp.get("maxBudget")) : undefined,
+    sort: sp.get("sort") || undefined,
+    page: sp.get("page") ? Number(sp.get("page")) : 1,
+    limit: sp.get("limit") ? Number(sp.get("limit")) : 12,
+  });
+  return NextResponse.json(result, {
+    headers: {
+      "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=60",
+    },
+  });
 }
 
 export async function POST(request: Request) {

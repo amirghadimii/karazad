@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { and, desc, eq, isNull, like, or, gte, lte } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, categories, users, proposals } from "@/db/schema";
+import { categories } from "@/db/schema";
 import { Briefcase, Clock, Search, ChevronRight, ChevronLeft } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl, getCategoryCoverUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
+import { queryProjectsPage } from "@/lib/projects-query";
 
 export const dynamic = "force-dynamic";
 
@@ -40,66 +40,23 @@ export default async function ProjectsPage({
   const page = Math.max(1, Number(sp.page) || 1);
 
   const db = await getDb();
-  const allCategories = await db.select().from(categories);
-  const selectedCategory = allCategories.find((c) => c.slug === categorySlug);
-
-  const conditions = [isNull(projects.deletedAt)];
-  if (q) {
-    conditions.push(
-      or(like(projects.title, `%${q}%`), like(projects.description, `%${q}%`))!
-    );
-  }
-  if (selectedCategory) {
-    conditions.push(eq(projects.categoryId, selectedCategory.id));
-  }
-  if (minBudget && !Number.isNaN(minBudget)) {
-    conditions.push(gte(projects.budgetMax, minBudget));
-  }
-  if (maxBudget && !Number.isNaN(maxBudget)) {
-    conditions.push(lte(projects.budgetMin, maxBudget));
-  }
-
-  const [allMatching, allProposals] = await Promise.all([
-    db
-      .select({
-        id: projects.id,
-        title: projects.title,
-        description: projects.description,
-        categoryId: projects.categoryId,
-        skills: projects.skills,
-        budgetMin: projects.budgetMin,
-        budgetMax: projects.budgetMax,
-        deadline: projects.deadline,
-        status: projects.status,
-        createdAt: projects.createdAt,
-        employerId: projects.employerId,
-        employerName: users.name,
-      })
-      .from(projects)
-      .leftJoin(users, eq(projects.employerId, users.id))
-      .where(and(...conditions))
-      .orderBy(
-        sort === "budget_desc"
-          ? desc(projects.budgetMax)
-          : sort === "budget_asc"
-          ? projects.budgetMin
-          : desc(projects.createdAt)
-      ),
-    db.select({ projectId: proposals.projectId }).from(proposals),
+  const [allCategories, result] = await Promise.all([
+    db.select().from(categories),
+    queryProjectsPage({
+      q,
+      category: categorySlug || undefined,
+      minBudget,
+      maxBudget,
+      sort,
+      page,
+      limit: PAGE_SIZE,
+    }),
   ]);
 
-  const propCountMap = new Map<string, number>();
-  for (const p of allProposals) {
-    propCountMap.set(p.projectId, (propCountMap.get(p.projectId) || 0) + 1);
-  }
-
-  const totalCount = allMatching.length;
-  const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const items = allMatching.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
+  const items = result.projects;
+  const totalCount = result.total;
+  const totalPages = result.totalPages;
+  const currentPage = result.page;
 
   const catMap = new Map(allCategories.map((c) => [c.id, c]));
 
@@ -205,7 +162,7 @@ export default async function ProjectsPage({
             } catch {
               skills = [];
             }
-            const propCount = propCountMap.get(proj.id) || 0;
+            const propCount = proj.proposalCount || 0;
 
             return (
               <div
