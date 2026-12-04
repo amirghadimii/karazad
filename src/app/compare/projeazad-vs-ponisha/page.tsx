@@ -268,7 +268,7 @@ export default function CompareProjeAzadVsPonishaPage() {
             <p className="font-bold text-[var(--brand)]">پروژه‌آزاد بهتر است اگر:</p>
             <ul className="space-y-2 text-sm md:text-base text-[var(--ink)] leading-relaxed list-disc list-inside">
               <li>نمیخواهید از هر پروژه ۱۵٪ بدهید و ماهانه چند پروژه میگیرید؛</li>
-              <li>میخواهید مستقیم با طرف مقابل حرف بزنید و تماس بگیرید — هم درون برنامه، هم با گوشی؛</li>
+              <li>میخواهید مستقیم با طرف مقابل حرف بزنید و تماس بگیرید — از طریق چت داخل سایت یا تماس تلفنی؛</li>
               <li>نمیخواهید ایمیل بدهید یا احراز هویت شوید — ثبتنام فقط با موبایل است؛</li>
               <li>کارفرمایید و میخواهید ثبت پروژهتان همیشه رایگان باشد.</li>
             </ul>
