@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, services, reviews } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
+import DirectContact from "@/components/DirectContact";
 import { LazyFreelancerProfileClient as FreelancerProfileClient } from "@/components/DynamicClients";
 import { getAvatarUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
@@ -33,7 +35,7 @@ export default async function FreelancerDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const db = await getDb();
+  const [db, currentUser] = await Promise.all([getDb(), getCurrentUser()]);
 
   const [freelancer] = await db
     .select()
@@ -175,6 +177,13 @@ export default async function FreelancerDetailPage({
               </div>
             )}
           </div>
+
+          <DirectContact
+            name={freelancer.name}
+            roleLabel="فریلنسر"
+            mobile={currentUser ? freelancer.mobile : null}
+            isLoggedIn={Boolean(currentUser)}
+          />
 
           <Link
             href="/new-project"

@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, agreements, messages, deliveries } from "@/db/schema";
+import { projects, agreements, messages, deliveries, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectStatusLabel } from "@/lib/status";
+import DirectContact from "@/components/DirectContact";
 import { LazyWorkspaceClient as WorkspaceClient } from "@/components/DynamicClients";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,21 @@ export default async function WorkspacePage({
 
   const isEmployer = project.employerId === user.id;
   const isFreelancer = agreement?.freelancerId === user.id;
+
+  // Direct contact (Phase 1): after agreement, each party sees the OTHER
+  // party's phone. Only fetched/shown when the viewer is a party.
+  const counterpartyId = isEmployer
+    ? agreement?.freelancerId
+    : isFreelancer
+      ? project.employerId
+      : null;
+  const [counterparty] = counterpartyId
+    ? await db
+        .select({ id: users.id, name: users.name, mobile: users.mobile })
+        .from(users)
+        .where(eq(users.id, counterpartyId))
+        .limit(1)
+    : [];
 
   const [projMessages, projDeliveries] = await Promise.all([
     db
@@ -84,6 +100,15 @@ export default async function WorkspacePage({
           بازگشت به داشبورد
         </Link>
       </div>
+
+      {counterparty && (
+        <DirectContact
+          name={counterparty.name}
+          roleLabel={isEmployer ? "فریلنسر" : "کارفرما"}
+          mobile={counterparty.mobile}
+          isLoggedIn
+        />
+      )}
 
       <WorkspaceClient
         projectId={project.id}

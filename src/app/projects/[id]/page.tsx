@@ -4,9 +4,10 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { eq, count } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, categories, proposals, users } from "@/db/schema";
+import { projects, categories, proposals, users, agreements } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import ProposalForm from "@/components/ProposalForm";
+import DirectContact from "@/components/DirectContact";
 import { Briefcase, Calendar, Tag } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl, getCategoryCoverUrl } from "@/lib/media";
@@ -52,7 +53,7 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const [[category], [employer], [{ value: proposalCount }]] = await Promise.all([
+  const [[category], [employer], [{ value: proposalCount }], [agreement]] = await Promise.all([
     db.select().from(categories).where(eq(categories.id, project.categoryId)).limit(1),
     db
       .select({ id: users.id, name: users.name, city: users.city })
@@ -60,7 +61,28 @@ export default async function ProjectDetailPage({
       .where(eq(users.id, project.employerId))
       .limit(1),
     db.select({ value: count() }).from(proposals).where(eq(proposals.projectId, project.id)),
+    db.select().from(agreements).where(eq(agreements.projectId, project.id)).limit(1),
   ]);
+
+  // Direct contact (Phase 1): only after a proposal is accepted (an
+  // agreement exists) and only for the two parties — each sees the
+  // OTHER party's phone. Guests and non-parties see nothing here.
+  const isEmployer = currentUser?.id === project.employerId;
+  const isAcceptedFreelancer =
+    Boolean(currentUser) && agreement?.freelancerId === currentUser?.id;
+  const counterpartyId =
+    agreement && isEmployer
+      ? agreement.freelancerId
+      : agreement && isAcceptedFreelancer
+        ? project.employerId
+        : null;
+  const [counterparty] = counterpartyId
+    ? await db
+        .select({ id: users.id, name: users.name, mobile: users.mobile })
+        .from(users)
+        .where(eq(users.id, counterpartyId))
+        .limit(1)
+    : [];
 
   let skills: string[] = [];
   try {
@@ -175,6 +197,15 @@ export default async function ProjectDetailPage({
           </div>
         )}
       </div>
+
+      {counterparty && (
+        <DirectContact
+          name={counterparty.name}
+          roleLabel={isEmployer ? "فریلنسر" : "کارفرما"}
+          mobile={counterparty.mobile}
+          isLoggedIn
+        />
+      )}
 
       {project.status === "open" && (
         <ProposalForm projectId={project.id} isLoggedIn={Boolean(currentUser)} />
