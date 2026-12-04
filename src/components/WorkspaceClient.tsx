@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send, PackageCheck, RotateCcw, CheckCircle2, MessageSquare } from "lucide-react";
+import ReviewForm, { type ExistingReview } from "./ReviewForm";
 
 interface Msg {
   id: string;
@@ -27,6 +28,10 @@ export default function WorkspaceClient({
   currentUserId,
   isEmployer,
   isFreelancer,
+  counterpartyId,
+  counterpartyName,
+  counterpartyRoleLabel,
+  existingReview,
   initialMessages,
   initialDeliveries,
 }: {
@@ -36,6 +41,10 @@ export default function WorkspaceClient({
   currentUserId: string;
   isEmployer: boolean;
   isFreelancer: boolean;
+  counterpartyId: string | null;
+  counterpartyName: string | null;
+  counterpartyRoleLabel: string;
+  existingReview: ExistingReview | null;
   initialMessages: Msg[];
   initialDeliveries: Deliv[];
 }) {
@@ -121,6 +130,7 @@ export default function WorkspaceClient({
   }
 
   return (
+    <>
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <section className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 space-y-4 shadow-editorial">
         <h2 className="font-bold text-base text-[var(--ink)]">گفتگو و فایل‌ها</h2>
@@ -288,5 +298,19 @@ export default function WorkspaceClient({
         )}
       </section>
     </div>
+
+      {projectStatus === "completed" &&
+        (isEmployer || isFreelancer) &&
+        counterpartyId &&
+        counterpartyName && (
+          <ReviewForm
+            projectId={projectId}
+            counterpartyId={counterpartyId}
+            counterpartyName={counterpartyName}
+            counterpartyRoleLabel={counterpartyRoleLabel}
+            existingReview={existingReview}
+          />
+        )}
+    </>
   );
 }

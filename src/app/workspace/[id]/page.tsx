@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, agreements, messages, deliveries, users } from "@/db/schema";
+import { projects, agreements, messages, deliveries, reviews, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectStatusLabel } from "@/lib/status";
 import DirectContact from "@/components/DirectContact";
@@ -60,7 +60,7 @@ export default async function WorkspacePage({
         .limit(1)
     : [];
 
-  const [projMessages, projDeliveries] = await Promise.all([
+  const [projMessages, projDeliveries, myReview] = await Promise.all([
     db
       .select()
       .from(messages)
@@ -71,6 +71,17 @@ export default async function WorkspacePage({
       .from(deliveries)
       .where(eq(deliveries.projectId, project.id))
       .orderBy(asc(deliveries.createdAt)),
+    // Phase 3: has the current user already rated the other party?
+    db
+      .select({ rating: reviews.rating, comment: reviews.comment })
+      .from(reviews)
+      .where(
+        and(
+          eq(reviews.projectId, project.id),
+          eq(reviews.reviewerId, user.id)
+        )
+      )
+      .limit(1),
   ]);
 
   return (
@@ -117,6 +128,10 @@ export default async function WorkspacePage({
         currentUserId={user.id}
         isEmployer={isEmployer}
         isFreelancer={isFreelancer}
+        counterpartyId={counterparty?.id ?? null}
+        counterpartyName={counterparty?.name ?? null}
+        counterpartyRoleLabel={isEmployer ? "فریلنسر" : "کارفرما"}
+        existingReview={myReview[0] ?? null}
         initialMessages={projMessages}
         initialDeliveries={projDeliveries}
       />
