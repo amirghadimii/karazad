@@ -12,6 +12,11 @@ import {
   getClientIp,
 } from "@/lib/rate-limit";
 import { normalizeDigits } from "@/lib/upload";
+import { USERNAME_RE, normalizeUsername } from "@/lib/username";
+
+// F6 — registration is MOBILE-ONLY. No email is collected, asked for, or
+// stored: new users get email NULL. Required: name, mobile, username,
+// password ≥ 8, role. Username is the second login handle (with mobile).
 
 export async function POST(request: Request) {
   try {
@@ -30,21 +35,34 @@ export async function POST(request: Request) {
 
     const body = (await request.json()) as {
       name?: string;
-      email?: string;
+      username?: string;
       mobile?: string;
       password?: string;
       role?: string;
     };
     const name = body.name?.trim();
-    const email = body.email?.trim().toLowerCase();
-    const mobile = normalizeDigits(body.mobile?.trim() || "");
+    const username = normalizeUsername(body.username ?? "");
+    const mobile = normalizeDigits(body.mobile?.trim() || "").replace(
+      /[\s-]/g,
+      ""
+    );
     const password = body.password;
     const role = body.role === "employer" ? "employer" : "freelancer";
 
-    if (!name || !email || !password || !mobile) {
+    if (!name || !username || !password || !mobile) {
       await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
-        { error: "نام، ایمیل، شماره موبایل و رمز عبور الزامی است." },
+        { error: "نام، نام کاربری، شماره موبایل و رمز عبور الزامی است." },
+        { status: 400 }
+      );
+    }
+    if (!USERNAME_RE.test(username)) {
+      await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
+      return NextResponse.json(
+        {
+          error:
+            "نام کاربری باید ۳ تا ۳۰ کاراکتر و فقط شامل حروف، عدد و _ . - باشد (بدون فاصله).",
+        },
         { status: 400 }
       );
     }
@@ -64,16 +82,28 @@ export async function POST(request: Request) {
     }
 
     const db = await getDb();
-    const [existing] = await db
+    const [byMobile] = await db
       .select({ id: users.id })
       .from(users)
-      .where(eq(users.email, email))
+      .where(eq(users.mobile, mobile))
       .limit(1);
-
-    if (existing) {
+    if (byMobile) {
       await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
-        { error: "این ایمیل قبلاً ثبت شده است." },
+        { error: "این شماره موبایل قبلاً ثبت شده است." },
+        { status: 409 }
+      );
+    }
+
+    const [byUsername] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
+    if (byUsername) {
+      await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
+      return NextResponse.json(
+        { error: "این نام کاربری قبلاً ثبت شده است." },
         { status: 409 }
       );
     }
@@ -83,7 +113,8 @@ export async function POST(request: Request) {
     await db.insert(users).values({
       id,
       name,
-      email,
+      email: null,
+      username,
       mobile,
       passwordHash,
       role,
@@ -96,9 +127,12 @@ export async function POST(request: Request) {
     });
 
     await createSessionCookie(id);
-    return NextResponse.json({
-      user: { id, name, email, role },
-    });
+    return NextResponse.json(
+      {
+        user: { id, name, username, mobile, role },
+      },
+      { status: 201 }
+    );
   } catch (err) {
     console.error("Register error:", err);
     return NextResponse.json({ error: "خطای سرور در ثبت‌نام." }, { status: 500 });

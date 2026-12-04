@@ -8,7 +8,7 @@ import { Eye, EyeOff } from "lucide-react";
 export default function SignupPage() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [mobile, setMobile] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -36,7 +36,7 @@ export default function SignupPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, mobile, password, role }),
+        body: JSON.stringify({ name, username, mobile, password, role }),
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
@@ -78,17 +78,22 @@ export default function SignupPage() {
 
           <div className="space-y-1.5">
             <label className="block text-sm font-medium text-[#0F172A]">
-              ایمیل
+              نام کاربری
             </label>
             <input
-              type="email"
+              type="text"
               required
+              minLength={3}
+              maxLength={30}
               dir="ltr"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="username"
               className="w-full h-11 px-3 rounded-[10px] border border-[#E2E8F0] text-sm focus:outline-none focus:border-[#0F4C5C]"
             />
+            <p className="text-[11px] text-[#64748B]">
+              نام کاربری یکتاست؛ با موبایل یا همین نام کاربری وارد می‌شوید.
+            </p>
           </div>
 
           <div className="space-y-1.5">

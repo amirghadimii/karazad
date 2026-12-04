@@ -6,7 +6,7 @@ import { Users, FolderKanban, Scale, Ban, CheckCircle2 } from "lucide-react";
 interface AdminUser {
   id: string;
   name: string;
-  email: string;
+  email: string | null; // F6 — email is optional now (NULL for new users)
   role: string;
   isBlocked: number;
   city: string | null;
@@ -262,7 +262,7 @@ export default function AdminClient() {
                 <tr key={u.id}>
                   <td className="p-3 font-medium">{u.name}</td>
                   <td className="p-3 text-[#64748B]" dir="ltr">
-                    {u.email}
+                    {u.email ?? "—"}
                   </td>
                   <td className="p-3">{u.role}</td>
                   <td className="p-3">

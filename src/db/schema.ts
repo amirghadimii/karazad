@@ -3,7 +3,14 @@ import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
-  email: text("email").notNull().unique(),
+  // F6 — email is OPTIONAL (legacy users keep theirs, new users have NULL).
+  // Registration is mobile-only; login is by mobile or username.
+  email: text("email").unique(),
+  // F6 — unique login handle (3–30 chars, stored lowercased).
+  username: text("username").unique(),
+  // F6 — Google account id (the `sub` claim) for Google login, existing
+  // users ONLY. No email from Google is ever stored.
+  googleSub: text("google_sub").unique(),
   mobile: text("mobile"),
   passwordHash: text("password_hash").notNull(),
   role: text("role").notNull().default("freelancer"), // employer | freelancer | admin

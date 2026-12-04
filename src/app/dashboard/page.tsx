@@ -6,10 +6,12 @@ import { desc, eq, inArray } from "drizzle-orm";
 import { getDb } from "@/db";
 import { projects, proposals, invitations, notifications, agreements, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { isGoogleOAuthConfigured } from "@/lib/google-auth";
 import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
 import LogoutButton from "@/components/LogoutButton";
+import GoogleLinkButton from "@/components/GoogleLinkButton";
 import ProposalOwnerActions from "@/components/ProposalOwnerActions";
 import InvitationList, { type InvitationView } from "@/components/InvitationList";
 import { Bell, Briefcase, Mail, FileText, ShieldCheck, MessageSquare } from "lucide-react";
@@ -155,11 +157,18 @@ export default async function DashboardPage() {
                 : user.role === "employer"
                 ? "کارفرما"
                 : "فریلنسر"}{" "}
-              — <bdi dir="ltr">{user.email}</bdi>
+              —{" "}
+              <bdi dir="ltr">
+                {user.username ? `@${user.username}` : user.mobile ?? ""}
+              </bdi>
             </p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
+          <GoogleLinkButton
+            linked={Boolean(user.googleSub)}
+            configured={isGoogleOAuthConfigured()}
+          />
           <Link
             href="/profile/edit"
             className="h-10 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] inline-flex items-center gap-1.5 hover:bg-[var(--surface-muted)]"

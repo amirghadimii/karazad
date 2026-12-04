@@ -95,6 +95,8 @@ export async function POST(request: Request) {
         id: "user-admin",
         name: "مدیر پروژه‌آزاد",
         email: "admin@projeazad.ir",
+        username: "admin",
+        mobile: "09120000001",
         passwordHash: adminHash,
         role: "admin",
         isBlocked: 0,
@@ -110,6 +112,8 @@ export async function POST(request: Request) {
         id: "user-employer-1",
         name: "سهراب کریمی",
         email: "employer@projeazad.ir",
+        username: "employer",
+        mobile: "09120000002",
         passwordHash: testHash,
         role: "employer",
         isBlocked: 0,
@@ -125,6 +129,8 @@ export async function POST(request: Request) {
         id: "user-freelancer-1",
         name: "نیلوفر محمدی",
         email: "freelancer@projeazad.ir",
+        username: "freelancer",
+        mobile: "09120000003",
         passwordHash: testHash,
         role: "freelancer",
         isBlocked: 0,
@@ -139,10 +145,12 @@ export async function POST(request: Request) {
       },
     ]);
 
-    const sampleFreelancers = realisticFreelancers.map((fl) => ({
+    const sampleFreelancers = realisticFreelancers.map((fl, i) => ({
       id: fl.id,
       name: fl.name,
       email: `${fl.id}@projeazad.ir`,
+      username: fl.id.replace("user-", ""),
+      mobile: `091200000${10 + i}`,
       passwordHash: testHash,
       role: "freelancer",
       isBlocked: 0,

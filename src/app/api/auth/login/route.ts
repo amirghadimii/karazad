@@ -11,7 +11,14 @@ import {
   consumeRateLimit,
   getClientIp,
 } from "@/lib/rate-limit";
+import { normalizeDigits } from "@/lib/upload";
+import { normalizeUsername } from "@/lib/username";
 
+// F6 — login by MOBILE or USERNAME (+ password). Email login is removed.
+// The identifier is resolved by shape: a normalized 09xxxxxxxxx number is
+// a mobile, anything else is a username. Wrong-password and unknown-account
+// failures return the SAME 401 shape so the response never reveals whether
+// the account exists. Rate-limit + lockout behaviour is unchanged.
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);
@@ -27,29 +34,40 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = (await request.json()) as { email?: string; password?: string };
-    const email = body.email?.trim().toLowerCase();
+    const body = (await request.json()) as {
+      identifier?: string;
+      password?: string;
+    };
+    const identifier = body.identifier?.trim();
     const password = body.password;
 
-    if (!email || !password) {
+    if (!identifier || !password) {
       await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
-        { error: "ایمیل و رمز عبور الزامی است." },
+        { error: "شماره موبایل یا نام کاربری و رمز عبور الزامی است." },
         { status: 400 }
       );
     }
 
     const db = await getDb();
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email))
-      .limit(1);
+    const mobile = normalizeDigits(identifier).replace(/[\s-]/g, "");
+    const [user] = /^09\d{9}$/.test(mobile)
+      ? await db
+          .select()
+          .from(users)
+          .where(eq(users.mobile, mobile))
+          .limit(1)
+      : await db
+          .select()
+          .from(users)
+          .where(eq(users.username, normalizeUsername(identifier)))
+          .limit(1);
 
+    // Same 401 for "no such account" and "wrong password": no enumeration.
     if (!user || user.deletedAt) {
       await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
-        { error: "ایمیل یا رمز عبور نادرست است." },
+        { error: "شماره موبایل/نام کاربری یا رمز عبور نادرست است." },
         { status: 401 }
       );
     }
@@ -66,7 +84,7 @@ export async function POST(request: Request) {
     if (!valid) {
       await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
       return NextResponse.json(
-        { error: "ایمیل یا رمز عبور نادرست است." },
+        { error: "شماره موبایل/نام کاربری یا رمز عبور نادرست است." },
         { status: 401 }
       );
     }
@@ -76,7 +94,8 @@ export async function POST(request: Request) {
       user: {
         id: user.id,
         name: user.name,
-        email: user.email,
+        username: user.username,
+        mobile: user.mobile,
         role: user.role,
       },
     });
