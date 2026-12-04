@@ -79,7 +79,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setForgotSent(true)}
-                className="text-xs text-[#0F4C5C] hover:underline"
+                className="text-xs text-[#0F4C5C] hover:underline min-h-[40px] inline-flex items-center px-1"
               >
                 فراموشی رمز عبور
               </button>
@@ -97,7 +97,7 @@ export default function LoginPage() {
                 type="button"
                 aria-label="نمایش رمز عبور"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute left-3 top-3 text-[#64748B]"
+                className="absolute left-1 top-0.5 w-10 h-10 inline-flex items-center justify-center text-[#64748B]"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>

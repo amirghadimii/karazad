@@ -50,7 +50,7 @@ export default function HeaderNav({
           >
             {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
-          <Link href="/" className="flex items-center shrink-0">
+          <Link href="/" className="flex items-center min-h-[44px] shrink-0">
             <ProjeAzadLogo size={34} />
           </Link>
         </div>

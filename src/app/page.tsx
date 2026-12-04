@@ -118,19 +118,19 @@ export default async function HomePage() {
               <span>جست‌وجوهای پرتکرار:</span>
               <Link
                 href="/projects?q=لوگو"
-                className="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink)]"
+                className="min-h-[40px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink)]"
               >
                 طراحی لوگو
               </Link>
               <Link
                 href="/projects?q=فروشگاه"
-                className="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink)]"
+                className="min-h-[40px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink)]"
               >
                 ساخت فروشگاه اینترنتی
               </Link>
               <Link
                 href="/projects?q=سئو"
-                className="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink)]"
+                className="min-h-[40px] inline-flex items-center px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--brand)] text-[var(--ink)]"
               >
                 سئو و محتوا
               </Link>

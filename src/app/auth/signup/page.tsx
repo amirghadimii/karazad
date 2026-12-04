@@ -124,7 +124,7 @@ export default function SignupPage() {
                 type="button"
                 aria-label="نمایش رمز عبور"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute left-3 top-3 text-[#64748B]"
+                className="absolute left-1 top-0.5 w-10 h-10 inline-flex items-center justify-center text-[#64748B]"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
