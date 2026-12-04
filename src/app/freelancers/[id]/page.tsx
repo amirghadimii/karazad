@@ -95,7 +95,7 @@ export default async function FreelancerDetailPage({
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial">
         <div className="flex items-center gap-4">
           <Image
-            src={getAvatarUrl(freelancer.id)}
+            src={getAvatarUrl(freelancer.id, freelancer.avatar)}
             alt={freelancer.name}
             width={96}
             height={96}

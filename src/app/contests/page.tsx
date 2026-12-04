@@ -73,7 +73,7 @@ export default async function ContestsPage({
           </p>
         </div>
         <Link
-          href="/new-project"
+          href="/contests/new"
           className="h-11 px-5 rounded-[10px] bg-[#0F4C5C] text-white text-sm font-bold inline-flex items-center justify-center shrink-0"
         >
           ایجاد مسابقه جدید

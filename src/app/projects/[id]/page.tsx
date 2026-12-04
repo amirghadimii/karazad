@@ -198,6 +198,15 @@ export default async function ProjectDetailPage({
           <span className="px-3 py-1 rounded-full text-xs font-bold bg-[var(--success)]/10 text-[var(--success)]">
             {getProjectStatusLabel(project.status)}
           </span>
+          {/* Phase 5 — the project owner edits title / description / status. */}
+          {isEmployer && (
+            <Link
+              href={`/projects/${project.id}/edit`}
+              className="h-9 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] inline-flex items-center hover:bg-[var(--surface-muted)]"
+            >
+              ویرایش پروژه
+            </Link>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-[12px] bg-[var(--surface-muted)] border border-[var(--border)] text-sm">

@@ -30,6 +30,9 @@ const STATIC_ROUTES = [
   "/privacy",
   "/pro",
   "/new-project",
+  "/contests/new",
+  "/services/new",
+  "/profile/edit",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

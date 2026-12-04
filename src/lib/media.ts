@@ -38,7 +38,12 @@ const CAT_ID_TO_SLUG: Record<string, string> = {
   "cat-ai": "ai-services",
 };
 
-export function getAvatarUrl(userId: string): string {
+export function getAvatarUrl(userId: string, storedAvatar?: string | null): string {
+  // Phase 5 — a user-uploaded avatar (internal /api/uploads/[id] URL,
+  // stored in users.avatar) wins over the seeded default avatar.
+  if (storedAvatar?.startsWith("/api/uploads/")) {
+    return storedAvatar;
+  }
   if (VALID_AVATAR_IDS.has(userId)) {
     return `/avatars/${userId}.jpg`;
   }

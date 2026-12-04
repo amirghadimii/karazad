@@ -4,6 +4,7 @@ import Image from "next/image";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import { getDb } from "@/db";
 import { services, users, categories } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import { Package, User, Tag, Search } from "lucide-react";
 import { getCategoryCoverUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
@@ -27,6 +28,7 @@ export default async function ServicesPage({
   const sort = sp.sort || "newest";
 
   const db = await getDb();
+  const currentUser = await getCurrentUser();
   const allCategories = await db.select().from(categories);
   const selectedCat = allCategories.find((c) => c.slug === categorySlug);
 
@@ -67,13 +69,24 @@ export default async function ServicesPage({
 
   return (
     <div className="max-w-[1200px] mx-auto px-4 md:px-6 py-8 space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
-          خدمات آماده پروژه‌آزاد
-        </h1>
-        <p className="text-sm text-[#64748B]">
-          سفارش مستقیم و ورود به میزکار، بدون نیاز به ارسال پیشنهاد و بدون درصد معامله.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#0F172A]">
+            خدمات آماده پروژه‌آزاد
+          </h1>
+          <p className="text-sm text-[#64748B]">
+            سفارش مستقیم و ورود به میزکار، بدون نیاز به ارسال پیشنهاد و بدون درصد معامله.
+          </p>
+        </div>
+        {/* Phase 5 — freelancers create a service from here. */}
+        {currentUser?.role === "freelancer" && (
+          <Link
+            href="/services/new"
+            className="h-11 px-5 rounded-[10px] bg-[#0F4C5C] text-white text-sm font-bold inline-flex items-center justify-center shrink-0"
+          >
+            ثبت خدمت جدید
+          </Link>
+        )}
       </div>
 
       <form

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Send, PackageCheck, RotateCcw, CheckCircle2, MessageSquare } from "lucide-react";
 import ReviewForm, { type ExistingReview } from "./ReviewForm";
+import DisputeForm from "./DisputeForm";
 
 interface Msg {
   id: string;
@@ -57,6 +58,16 @@ export default function WorkspaceClient({
   const [loading, setLoading] = useState(false);
 
   const isLocked = projectStatus === "disputed" || projectStatus === "completed";
+
+  // Phase 5 — a dispute can be filed while the work is under way (after an
+  // agreement exists): in progress, pending review, or revision requested.
+  // The disputes API itself enforces the same party + no-open-dispute
+  // rules; the form is only offered in these states.
+  const canFileDispute =
+    (isEmployer || isFreelancer) &&
+    ["in_progress", "pending_review", "revision_requested"].includes(
+      projectStatus
+    );
 
   async function sendMessage(e: React.FormEvent) {
     e.preventDefault();
@@ -311,6 +322,22 @@ export default function WorkspaceClient({
             existingReview={existingReview}
           />
         )}
+
+      {/* Phase 5 — dispute filing (visible to a party while the work is
+          under way) and the locked state once a dispute is open. */}
+      {projectStatus === "disputed" && (
+        <section className="bg-[var(--surface)] border border-[#DC2626]/30 rounded-[16px] p-6 space-y-2 shadow-editorial">
+          <h2 className="font-bold text-base text-[#DC2626]">
+            اختلاف ثبت شده است
+          </h2>
+          <p className="text-xs text-[var(--muted)] leading-6">
+            برای این پروژه یک اختلاف باز ثبت شده است؛ پروژه قفل است و تا بررسی
+            مدیر، پیام و تحویل جدید ثبت نمی‌شود. مدیر سامانه پس از بررسی
+            پیام‌ها و تحویل‌ها، رای خود را اعلام می‌کند.
+          </p>
+        </section>
+      )}
+      {canFileDispute && <DisputeForm projectId={projectId} />}
     </>
   );
 }

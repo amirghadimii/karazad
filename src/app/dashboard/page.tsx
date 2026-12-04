@@ -10,6 +10,7 @@ import { getProjectStatusLabel } from "@/lib/status";
 import { getAvatarUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
 import LogoutButton from "@/components/LogoutButton";
+import ProposalOwnerActions from "@/components/ProposalOwnerActions";
 import InvitationList, { type InvitationView } from "@/components/InvitationList";
 import { Bell, Briefcase, Mail, FileText, ShieldCheck, MessageSquare } from "lucide-react";
 
@@ -39,8 +40,19 @@ export default async function DashboardPage() {
         : Promise.resolve([]),
       user.role === "freelancer"
         ? db
-            .select()
+            .select({
+              id: proposals.id,
+              projectId: proposals.projectId,
+              amount: proposals.amount,
+              durationDays: proposals.durationDays,
+              message: proposals.message,
+              status: proposals.status,
+              createdAt: proposals.createdAt,
+              projectTitle: projects.title,
+              projectStatus: projects.status,
+            })
             .from(proposals)
+            .leftJoin(projects, eq(proposals.projectId, projects.id))
             .where(eq(proposals.freelancerId, user.id))
             .orderBy(desc(proposals.createdAt))
         : Promise.resolve([]),
@@ -123,7 +135,7 @@ export default async function DashboardPage() {
       <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-editorial">
         <div className="flex items-center gap-4">
           <Image
-            src={getAvatarUrl(user.id)}
+            src={getAvatarUrl(user.id, user.avatar)}
             alt={user.name}
             width={56}
             height={56}
@@ -149,6 +161,12 @@ export default async function DashboardPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
+            href="/profile/edit"
+            className="h-10 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] inline-flex items-center gap-1.5 hover:bg-[var(--surface-muted)]"
+          >
+            ویرایش پروفایل
+          </Link>
+          <Link
             href="/messages"
             className="h-10 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] inline-flex items-center gap-1.5 hover:bg-[var(--surface-muted)]"
           >
@@ -170,6 +188,14 @@ export default async function DashboardPage() {
               className="h-10 px-4 rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center justify-center"
             >
               ثبت پروژه جدید
+            </Link>
+          )}
+          {user.role === "freelancer" && (
+            <Link
+              href="/services/new"
+              className="h-10 px-4 rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold inline-flex items-center justify-center"
+            >
+              ثبت خدمت جدید
             </Link>
           )}
           <LogoutButton />
@@ -281,15 +307,32 @@ export default async function DashboardPage() {
                 {myProposals.slice(0, 6).map((prop) => (
                   <div
                     key={prop.id}
-                    className="p-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] flex items-center justify-between text-xs tabular-nums"
+                    className="p-3.5 rounded-[12px] border border-[var(--border)] bg-[var(--paper)] space-y-2"
                   >
-                    <Link
-                      href={`/projects/${prop.projectId}`}
-                      className="font-medium text-[var(--ink)] hover:text-[var(--brand)]"
-                    >
-                      مبلغ: {prop.amount.toLocaleString("fa-IR")} تومان — بدون درصد
-                    </Link>
-                    <span className="text-[var(--muted)]">{prop.status}</span>
+                    <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+                      <Link
+                        href={`/projects/${prop.projectId}`}
+                        className="font-medium text-[var(--ink)] hover:text-[var(--brand)] truncate"
+                      >
+                        {prop.projectTitle || "پروژه"} — مبلغ:{" "}
+                        {prop.amount.toLocaleString("fa-IR")} تومان — بدون درصد
+                      </Link>
+                      <span className="text-[var(--muted)] shrink-0">
+                        {prop.durationDays.toLocaleString("fa-IR")} روز
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--muted)] line-clamp-1">
+                      {prop.message}
+                    </p>
+                    {/* Phase 5 — edit / withdraw my own proposal. */}
+                    <ProposalOwnerActions
+                      proposalId={prop.id}
+                      amount={prop.amount}
+                      durationDays={prop.durationDays}
+                      message={prop.message}
+                      status={prop.status}
+                      projectStatus={prop.projectStatus || ""}
+                    />
                   </div>
                 ))}
               </div>
