@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, services, reviews } from "@/db/schema";
-import FreelancerProfileClient from "@/components/FreelancerProfileClient";
+import { LazyFreelancerProfileClient as FreelancerProfileClient } from "@/components/DynamicClients";
 import { getAvatarUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
 import { Star, MapPin, CheckCircle2, Send, Clock } from "lucide-react";

@@ -6,7 +6,7 @@ import { getDb } from "@/db";
 import { projects, agreements, messages, deliveries } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectStatusLabel } from "@/lib/status";
-import WorkspaceClient from "@/components/WorkspaceClient";
+import { LazyWorkspaceClient as WorkspaceClient } from "@/components/DynamicClients";
 
 export const dynamic = "force-dynamic";
 

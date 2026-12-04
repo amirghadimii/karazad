@@ -6,7 +6,7 @@ import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { contests, contestSubmissions, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import ContestClient from "@/components/ContestClient";
+import { LazyContestClient as ContestClient } from "@/components/DynamicClients";
 import { Award, Calendar, Clock } from "lucide-react";
 import { getCategoryCoverUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
