@@ -120,7 +120,7 @@ export default function ContestClient({
                     <button
                       disabled={loading}
                       onClick={() => selectWinner(s.id)}
-                      className="h-8 px-3 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold inline-flex items-center gap-1"
+                      className="h-10 px-3 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold inline-flex items-center gap-1"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       انتخاب به‌عنوان برنده

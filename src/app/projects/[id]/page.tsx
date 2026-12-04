@@ -202,7 +202,7 @@ export default async function ProjectDetailPage({
           {isEmployer && (
             <Link
               href={`/projects/${project.id}/edit`}
-              className="h-9 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] inline-flex items-center hover:bg-[var(--surface-muted)]"
+              className="h-10 px-4 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] inline-flex items-center hover:bg-[var(--surface-muted)]"
             >
               ویرایش پروژه
             </Link>

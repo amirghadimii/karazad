@@ -129,7 +129,7 @@ export default function ProposalOwnerActions({
               min={1}
               value={editAmount}
               onChange={(e) => setEditAmount(e.target.value)}
-              className="w-full h-9 px-2 rounded-[8px] border border-[#E2E8F0] text-xs focus:outline-none focus:border-[#0F4C5C]"
+              className="w-full h-10 px-2 rounded-[8px] border border-[#E2E8F0] text-xs focus:outline-none focus:border-[#0F4C5C]"
             />
           </label>
           <label className="space-y-1">
@@ -141,7 +141,7 @@ export default function ProposalOwnerActions({
               min={1}
               value={editDuration}
               onChange={(e) => setEditDuration(e.target.value)}
-              className="w-full h-9 px-2 rounded-[8px] border border-[#E2E8F0] text-xs focus:outline-none focus:border-[#0F4C5C]"
+              className="w-full h-10 px-2 rounded-[8px] border border-[#E2E8F0] text-xs focus:outline-none focus:border-[#0F4C5C]"
             />
           </label>
         </div>
@@ -161,7 +161,7 @@ export default function ProposalOwnerActions({
           <button
             type="submit"
             disabled={loading}
-            className="h-9 px-4 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold disabled:opacity-50"
+            className="h-10 px-4 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold disabled:opacity-50"
           >
             {loading ? "در حال ذخیره..." : "ذخیره ویرایش"}
           </button>
@@ -175,7 +175,7 @@ export default function ProposalOwnerActions({
               setEditDuration(String(durationDays));
               setEditMessage(message);
             }}
-            className="h-9 px-4 rounded-[8px] border border-[#E2E8F0] text-xs font-bold"
+            className="h-10 px-4 rounded-[8px] border border-[#E2E8F0] text-xs font-bold"
           >
             انصراف
           </button>
@@ -195,14 +195,14 @@ export default function ProposalOwnerActions({
           <button
             disabled={loading}
             onClick={handleWithdraw}
-            className="h-9 px-4 rounded-[8px] bg-[#DC2626] text-white text-xs font-bold disabled:opacity-50"
+            className="h-10 px-4 rounded-[8px] bg-[#DC2626] text-white text-xs font-bold disabled:opacity-50"
           >
             {loading ? "در حال پس‌گرفتن..." : "بله، پس بگیر"}
           </button>
           <button
             disabled={loading}
             onClick={() => setConfirmingWithdraw(false)}
-            className="h-9 px-4 rounded-[8px] border border-[#E2E8F0] bg-white text-xs font-bold"
+            className="h-10 px-4 rounded-[8px] border border-[#E2E8F0] bg-white text-xs font-bold"
           >
             انصراف
           </button>
@@ -215,13 +215,13 @@ export default function ProposalOwnerActions({
     <div className="flex items-center gap-2 shrink-0">
       <button
         onClick={() => setEditing(true)}
-        className="h-9 px-3.5 rounded-[8px] border border-[#0F4C5C] text-[#0F4C5C] text-xs font-bold hover:bg-[#0F4C5C]/5"
+        className="h-10 px-3.5 rounded-[8px] border border-[#0F4C5C] text-[#0F4C5C] text-xs font-bold hover:bg-[#0F4C5C]/5"
       >
         ویرایش پیشنهاد
       </button>
       <button
         onClick={() => setConfirmingWithdraw(true)}
-        className="h-9 px-3.5 rounded-[8px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-bold hover:bg-[#DC2626]/15"
+        className="h-10 px-3.5 rounded-[8px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-bold hover:bg-[#DC2626]/15"
       >
         پس‌گرفتن
       </button>

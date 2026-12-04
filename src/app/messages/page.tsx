@@ -97,7 +97,7 @@ export default async function MessagesInboxPage() {
         </div>
         <Link
           href="/dashboard"
-          className="h-9 px-4 rounded-[8px] border border-[#E2E8F0] text-xs font-medium inline-flex items-center"
+          className="h-10 px-4 rounded-[8px] border border-[#E2E8F0] text-xs font-medium inline-flex items-center"
         >
           داشبورد
         </Link>

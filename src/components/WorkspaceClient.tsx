@@ -259,7 +259,7 @@ export default function WorkspaceClient({
                     <button
                       disabled={loading}
                       onClick={() => reviewDelivery(d.id, "approve")}
-                      className="h-9 px-3 rounded-[8px] bg-[var(--success)] text-white text-xs font-bold inline-flex items-center gap-1"
+                      className="h-10 px-3 rounded-[8px] bg-[var(--success)] text-white text-xs font-bold inline-flex items-center gap-1"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       تایید تحویل
@@ -267,7 +267,7 @@ export default function WorkspaceClient({
                     <button
                       disabled={loading || revisionCount >= 3}
                       onClick={() => reviewDelivery(d.id, "request_revision")}
-                      className="h-9 px-3 rounded-[8px] bg-[var(--amber)] text-white text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50"
+                      className="h-10 px-3 rounded-[8px] bg-[var(--amber)] text-white text-xs font-bold inline-flex items-center gap-1 disabled:opacity-50"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       درخواست اصلاح

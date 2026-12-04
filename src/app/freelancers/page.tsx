@@ -264,7 +264,7 @@ export default async function FreelancersPage({
           {currentPage > 1 && (
             <Link
               href={buildUrl(currentPage - 1)}
-              className="h-9 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
+              className="h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
             >
               <ChevronRight className="w-4 h-4" />
               قبلی
@@ -277,7 +277,7 @@ export default async function FreelancersPage({
           {currentPage < totalPages && (
             <Link
               href={buildUrl(currentPage + 1)}
-              className="h-9 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
+              className="h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
             >
               بعدی
               <ChevronLeft className="w-4 h-4" />

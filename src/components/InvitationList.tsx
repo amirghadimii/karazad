@@ -90,14 +90,14 @@ export default function InvitationList({
               <button
                 disabled={loadingId === inv.id}
                 onClick={() => handleAction(inv.id, "accept")}
-                className="h-9 px-4 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold disabled:opacity-50"
+                className="h-10 px-4 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold disabled:opacity-50"
               >
                 پذیرفتن دعوت
               </button>
               <button
                 disabled={loadingId === inv.id}
                 onClick={() => handleAction(inv.id, "reject")}
-                className="h-9 px-4 rounded-[8px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-bold disabled:opacity-50"
+                className="h-10 px-4 rounded-[8px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-bold disabled:opacity-50"
               >
                 رد کردن
               </button>
@@ -108,7 +108,7 @@ export default function InvitationList({
             inv.projectStatus === "in_progress" && (
               <Link
                 href={`/workspace/${inv.projectId}`}
-                className="inline-flex h-9 px-4 items-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
+                className="inline-flex h-10 px-4 items-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
               >
                 ورود به میزکار پروژه
               </Link>

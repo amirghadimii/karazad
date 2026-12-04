@@ -36,14 +36,14 @@ export default function ProposalActions({
       <button
         disabled={loading}
         onClick={() => handleAction("accept")}
-        className="h-9 px-4 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold disabled:opacity-50"
+        className="h-10 px-4 rounded-[8px] bg-[#0F4C5C] text-white text-xs font-bold disabled:opacity-50"
       >
         قبول پیشنهاد
       </button>
       <button
         disabled={loading}
         onClick={() => handleAction("reject")}
-        className="h-9 px-4 rounded-[8px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-bold disabled:opacity-50"
+        className="h-10 px-4 rounded-[8px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-bold disabled:opacity-50"
       >
         رد
       </button>

@@ -224,7 +224,7 @@ export default async function DashboardPage() {
                 <p className="text-xs text-[var(--muted)]">هنوز پروژه‌ای ثبت نکرده‌اید.</p>
                 <Link
                   href="/new-project"
-                  className="inline-flex h-9 px-4 items-center justify-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
+                  className="inline-flex h-10 px-4 items-center justify-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
                 >
                   ثبت اولین پروژه
                 </Link>
@@ -306,7 +306,7 @@ export default async function DashboardPage() {
                 <p className="text-xs text-[var(--muted)]">هنوز پیشنهادی ارسال نکرده‌اید.</p>
                 <Link
                   href="/projects"
-                  className="inline-flex h-9 px-4 items-center justify-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
+                  className="inline-flex h-10 px-4 items-center justify-center rounded-[8px] bg-[var(--brand)] text-white text-xs font-bold"
                 >
                   مشاهده پروژه‌های باز
                 </Link>

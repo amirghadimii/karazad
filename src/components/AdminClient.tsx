@@ -216,19 +216,19 @@ export default function AdminClient() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       onClick={() => handleResolve(d.id, "continue_revision")}
-                      className="h-9 px-3 rounded-[10px] bg-[#0F4C5C] text-white text-xs font-bold"
+                      className="h-10 px-3 rounded-[10px] bg-[#0F4C5C] text-white text-xs font-bold"
                     >
                       ادامه با اصلاح
                     </button>
                     <button
                       onClick={() => handleResolve(d.id, "complete_approved")}
-                      className="h-9 px-3 rounded-[10px] bg-[#14B8A6] text-white text-xs font-bold"
+                      className="h-10 px-3 rounded-[10px] bg-[#14B8A6] text-white text-xs font-bold"
                     >
                       تکمیل با تایید
                     </button>
                     <button
                       onClick={() => handleResolve(d.id, "cancel_agreement")}
-                      className="h-9 px-3 rounded-[10px] bg-[#DC2626] text-white text-xs font-bold"
+                      className="h-10 px-3 rounded-[10px] bg-[#DC2626] text-white text-xs font-bold"
                     >
                       فسخ توافق
                     </button>
@@ -276,7 +276,7 @@ export default function AdminClient() {
                     {u.role !== "admin" && (
                       <button
                         onClick={() => handleBlockToggle(u)}
-                        className={`inline-flex items-center gap-1 h-8 px-3 rounded-[8px] text-xs font-bold ${
+                        className={`inline-flex items-center gap-1 h-10 px-3 rounded-[8px] text-xs font-bold ${
                           u.isBlocked === 1
                             ? "bg-[#16A34A]/10 text-[#16A34A]"
                             : "bg-[#DC2626]/10 text-[#DC2626]"

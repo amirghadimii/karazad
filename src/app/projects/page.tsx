@@ -253,7 +253,7 @@ export default async function ProjectsPage({
                     </div>
                     <Link
                       href={`/projects/${proj.id}`}
-                      className="h-9 px-4 rounded-[8px] border border-[var(--brand)] text-[var(--brand)] text-xs font-bold inline-flex items-center justify-center hover:bg-[var(--brand)] hover:text-white transition-colors"
+                      className="h-10 px-4 rounded-[8px] border border-[var(--brand)] text-[var(--brand)] text-xs font-bold inline-flex items-center justify-center hover:bg-[var(--brand)] hover:text-white transition-colors"
                     >
                       مشاهده پروژه
                     </Link>
@@ -270,7 +270,7 @@ export default async function ProjectsPage({
           {currentPage > 1 && (
             <Link
               href={buildUrl(currentPage - 1)}
-              className="h-9 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
+              className="h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
             >
               <ChevronRight className="w-4 h-4" />
               قبلی
@@ -283,7 +283,7 @@ export default async function ProjectsPage({
           {currentPage < totalPages && (
             <Link
               href={buildUrl(currentPage + 1)}
-              className="h-9 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
+              className="h-10 px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-xs font-medium inline-flex items-center gap-1"
             >
               بعدی
               <ChevronLeft className="w-4 h-4" />

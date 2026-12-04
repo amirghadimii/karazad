@@ -38,7 +38,7 @@ function Stars({
           className="p-0.5 focus:outline-none disabled:cursor-default"
         >
           <Star
-            className={`w-8 h-8 transition-colors ${
+            className={`w-10 h-10 transition-colors ${
               n <= active
                 ? "text-[var(--amber)] fill-[var(--amber)]"
                 : "text-[var(--border)] fill-[var(--surface-muted)]"
