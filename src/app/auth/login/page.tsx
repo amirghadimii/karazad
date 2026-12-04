@@ -10,7 +10,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [forgotSent, setForgotSent] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -76,13 +75,12 @@ export default function LoginPage() {
               <label className="block text-sm font-medium text-[#0F172A]">
                 رمز عبور
               </label>
-              <button
-                type="button"
-                onClick={() => setForgotSent(true)}
+              <Link
+                href="/auth/forgot"
                 className="text-xs text-[#0F4C5C] hover:underline min-h-[40px] inline-flex items-center px-1"
               >
                 فراموشی رمز عبور
-              </button>
+              </Link>
             </div>
             <div className="relative">
               <input
@@ -103,12 +101,6 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
-
-          {forgotSent && (
-            <div className="p-3 rounded-[10px] bg-[#14B8A6]/10 text-[#0F4C5C] text-xs font-medium">
-              در صورت ثبت بودن ایمیل، لینک بازیابی رمز عبور ارسال می‌شود.
-            </div>
-          )}
 
           {error && (
             <div className="p-3 rounded-[10px] bg-[#DC2626]/10 text-[#DC2626] text-xs font-medium">

@@ -182,6 +182,24 @@ export const rateLimits = sqliteTable("rate_limits", {
   resetAt: integer("reset_at").notNull(),
 });
 
+// Phase 4 — real forgot/reset password flow (mobile SMS code).
+// The 6-digit code is NEVER stored in plaintext: only its SHA-256 hash.
+// One row = one code; a code is single-use (used_at set on success or on
+// exhausting attempts) and expires 15 minutes after creation.
+export const passwordResets = sqliteTable(
+  "password_resets",
+  {
+    id: text("id").primaryKey(),
+    mobile: text("mobile").notNull(),
+    codeHash: text("code_hash").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    expiresAt: integer("expires_at").notNull(), // epoch ms
+    usedAt: text("used_at"),
+    createdAt: text("created_at").notNull(),
+  },
+  (table) => [index("idx_password_resets_mobile").on(table.mobile)]
+);
+
 export const uploads = sqliteTable("uploads", {
   id: text("id").primaryKey(),
   userId: text("user_id").notNull(),
