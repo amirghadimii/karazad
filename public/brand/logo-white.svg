@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 145" role="img" aria-label="ProjeAzad — پروژه‌آزاد (white)">
+  <title>پروژه‌آزاد — ProjeAzad — نسخه سفید</title>
+  <desc>نسخه سفید لوگو برای هدر آبی نفتی (#0F4C5C) و پس‌زمینه‌های تیره. شکاف S به رنگ آبی نفتی است تا دو نیمه سفید از هم جدا دیده شوند — فقط روی هدر آبی نفتی استفاده شود.</desc>
+  <!-- علامت «پ» — همه سفید -->
+  <g transform="translate(360,0)">
+    <path fill="#FFFFFF" d="M0 0H88C74 16 60 30 68 46C74 58 94 54 106 66C118 78 124 88 128 96A100 100 0 0 1 0 0Z"/>
+    <path fill="#FFFFFF" d="M200 0H88C74 16 60 30 68 46C74 58 94 54 106 66C118 78 124 88 128 96A100 100 0 0 0 200 0Z"/>
+    <path fill="none" stroke="#0F4C5C" stroke-width="8" d="M88 0C74 16 60 30 68 46C74 58 94 54 106 66C118 78 124 88 128 96"/>
+    <circle fill="#FFFFFF" cx="58" cy="130" r="11"/>
+    <circle fill="#FFFFFF" cx="100" cy="130" r="11"/>
+    <circle fill="#FFFFFF" cx="142" cy="130" r="11"/>
+  </g>
+  <!-- نام برند — سفید -->
+  <text x="330" y="92" font-family="Vazirmatn, 'Noto Sans Arabic', Tahoma, sans-serif" font-size="60" font-weight="800" fill="#FFFFFF" text-anchor="end">پروژه‌آزاد</text>
+</svg>

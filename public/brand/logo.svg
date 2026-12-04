@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 145" role="img" aria-label="ProjeAzad — پروژه‌آزاد">
+  <title>پروژه‌آزاد — ProjeAzad</title>
+  <desc>لوگوی اصلی پروژه‌آزاد: علامت «پ» (دو بازوی به‌هم‌پیوسته، آبی نفتی و فیروزه‌ای) + نام «پروژه‌آزاد» با وزیرمتن 800. لاک‌آپ راست‌به‌چپ: علامت راست، نام چپ.</desc>
+  <!-- علامت «پ» — راست لاک‌آپ -->
+  <g transform="translate(360,0)">
+    <path fill="#0F4C5C" d="M0 0H88C74 16 60 30 68 46C74 58 94 54 106 66C118 78 124 88 128 96A100 100 0 0 1 0 0Z"/>
+    <path fill="#14B8A6" d="M200 0H88C74 16 60 30 68 46C74 58 94 54 106 66C118 78 124 88 128 96A100 100 0 0 0 200 0Z"/>
+    <path fill="none" stroke="#FFFFFF" stroke-width="8" d="M88 0C74 16 60 30 68 46C74 58 94 54 106 66C118 78 124 88 128 96"/>
+    <circle fill="#0F4C5C" cx="58" cy="130" r="11"/>
+    <circle fill="#14B8A6" cx="100" cy="130" r="11"/>
+    <circle fill="#0F4C5C" cx="142" cy="130" r="11"/>
+  </g>
+  <!-- نام برند — وزیرمتن واقعی، هرگز متن AI -->
+  <text x="330" y="92" font-family="Vazirmatn, 'Noto Sans Arabic', Tahoma, sans-serif" font-size="60" font-weight="800" fill="#0F172A" text-anchor="end">پروژه‌آزاد</text>
+</svg>
