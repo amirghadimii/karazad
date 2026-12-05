@@ -87,8 +87,17 @@ export async function POST(request: Request) {
     ];
     await db.insert(categories).values(cats);
 
-    const adminHash = await bcrypt.hash("Admin1234!", 10);
-    const testHash = await bcrypt.hash("Test1234!", 10);
+    const seedAdminPassword = process.env.SEED_ADMIN_PASSWORD;
+    const seedTestPassword = process.env.SEED_TEST_PASSWORD;
+    if (!seedAdminPassword || !seedTestPassword) {
+      return NextResponse.json(
+        { error: "SEED_ADMIN_PASSWORD and SEED_TEST_PASSWORD environment variables are required." },
+        { status: 500 }
+      );
+    }
+
+    const adminHash = await bcrypt.hash(seedAdminPassword, 10);
+    const testHash = await bcrypt.hash(seedTestPassword, 10);
 
     await db.insert(users).values([
       {
