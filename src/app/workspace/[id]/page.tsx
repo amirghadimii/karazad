@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import { projects, agreements, messages, deliveries, reviews, users } from "@/db/schema";
+import { messages, deliveries, reviews, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { getProjectAccess } from "@/lib/project-auth";
 import { getProjectStatusLabel } from "@/lib/status";
 import DirectContact from "@/components/DirectContact";
 import { LazyWorkspaceClient as WorkspaceClient } from "@/components/DynamicClients";
@@ -24,23 +24,14 @@ export default async function WorkspacePage({
   if (!user) redirect("/auth/login");
 
   const { id } = await params;
-  const db = await getDb();
+  const { db, project, agreement, isParty } = await getProjectAccess(
+    id,
+    user.id
+  );
 
-  const [project] = await db
-    .select()
-    .from(projects)
-    .where(eq(projects.id, id))
-    .limit(1);
-
-  if (!project || project.deletedAt) {
+  if (!project || !isParty) {
     notFound();
   }
-
-  const [agreement] = await db
-    .select()
-    .from(agreements)
-    .where(eq(agreements.projectId, project.id))
-    .limit(1);
 
   const isEmployer = project.employerId === user.id;
   const isFreelancer = agreement?.freelancerId === user.id;

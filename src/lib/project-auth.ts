@@ -20,8 +20,11 @@ export async function getProjectAccess(projectId: string, userId: string) {
     .where(eq(agreements.projectId, projectId))
     .limit(1);
 
-  const isParty =
-    project.employerId === userId || agreement?.freelancerId === userId;
+  const activeAgreement =
+    agreement && agreement.status !== "cancelled" ? agreement : null;
 
-  return { db, project, agreement: agreement ?? null, isParty };
+  const isParty =
+    project.employerId === userId || activeAgreement?.freelancerId === userId;
+
+  return { db, project, agreement: activeAgreement, isParty };
 }
