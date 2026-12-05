@@ -25,9 +25,9 @@ export async function POST(
   if (!project) {
     return NextResponse.json({ error: "پروژه یافت نشد." }, { status: 404 });
   }
-  if (!isParty || !agreement) {
+  if (!isParty || !agreement || agreement.freelancerId !== user.id) {
     return NextResponse.json(
-      { error: "فقط طرفین قرارداد پروژه مجاز به ثبت تحویل هستند." },
+      { error: "فقط فریلنسر طرف قرارداد مجاز به ثبت تحویل است." },
       { status: 403 }
     );
   }
@@ -35,6 +35,15 @@ export async function POST(
     return NextResponse.json(
       { error: "به‌دلیل اختلاف، ارسال پیام/تحویل قفل است." },
       { status: 403 }
+    );
+  }
+  if (
+    agreement.status !== "active" ||
+    (project.status !== "in_progress" && project.status !== "revision_requested")
+  ) {
+    return NextResponse.json(
+      { error: "در وضعیت فعلی پروژه، ثبت تحویل مجاز نیست." },
+      { status: 409 }
     );
   }
 
