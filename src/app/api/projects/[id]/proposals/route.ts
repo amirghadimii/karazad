@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { getDb } from "@/db";
-import { projects, proposals, notifications } from "@/db/schema";
+import { invitations, projects, proposals, notifications } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceActionRateLimit } from "@/lib/rate-limit";
 
@@ -42,6 +42,30 @@ export async function POST(
       { error: "پروژه باز نیست یا یافت نشد." },
       { status: 404 }
     );
+  }
+
+  if (project.isPrivate === 1) {
+    let isInvited = project.invitedFreelancerId === user.id;
+    if (!isInvited) {
+      const [inv] = await db
+        .select({ id: invitations.id })
+        .from(invitations)
+        .where(
+          and(
+            eq(invitations.projectId, projectId),
+            eq(invitations.freelancerId, user.id),
+            ne(invitations.status, "rejected")
+          )
+        )
+        .limit(1);
+      isInvited = Boolean(inv);
+    }
+    if (!isInvited) {
+      return NextResponse.json(
+        { error: "این پروژه خصوصی است و فقط فریلنسر دعوت‌شده می‌تواند پیشنهاد ثبت کند." },
+        { status: 403 }
+      );
+    }
   }
 
   const [existing] = await db
