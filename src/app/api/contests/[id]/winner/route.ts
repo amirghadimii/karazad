@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { contests } from "@/db/schema";
+import { contests, contestSubmissions } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 
 export async function POST(
@@ -21,7 +21,10 @@ export async function POST(
     .where(eq(contests.id, contestId))
     .limit(1);
 
-  if (!contest || contest.employerId !== user.id) {
+  if (!contest) {
+    return NextResponse.json({ error: "مسابقه یافت نشد." }, { status: 404 });
+  }
+  if (contest.employerId !== user.id) {
     return NextResponse.json({ error: "دسترسی غیرمجاز." }, { status: 403 });
   }
 
@@ -33,21 +36,41 @@ export async function POST(
   }
 
   const body = (await request.json()) as { submissionId?: string };
-  if (!body.submissionId) {
+  const submissionId =
+    typeof body.submissionId === "string" ? body.submissionId.trim() : "";
+  if (!submissionId) {
     return NextResponse.json({ error: "شناسه اثر الزامی است." }, { status: 400 });
+  }
+
+  const [submission] = await db
+    .select({ id: contestSubmissions.id })
+    .from(contestSubmissions)
+    .where(
+      and(
+        eq(contestSubmissions.id, submissionId),
+        eq(contestSubmissions.contestId, contestId)
+      )
+    )
+    .limit(1);
+
+  if (!submission) {
+    return NextResponse.json(
+      { error: "اثر انتخاب‌شده در این مسابقه یافت نشد." },
+      { status: 404 }
+    );
   }
 
   await db
     .update(contests)
     .set({
       status: "completed",
-      winnerSubmissionId: body.submissionId,
+      winnerSubmissionId: submission.id,
     })
     .where(eq(contests.id, contestId));
 
   return NextResponse.json({
     ok: true,
     status: "completed",
-    winnerSubmissionId: body.submissionId,
+    winnerSubmissionId: submission.id,
   });
 }
