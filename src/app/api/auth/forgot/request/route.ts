@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiErrorResponse } from "@/lib/api-error";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/db";
 import { passwordResets, users } from "@/db/schema";
@@ -110,10 +111,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, message: GENERIC_MESSAGE });
   } catch (err) {
-    console.error("Forgot-password request error:", err);
-    return NextResponse.json(
-      { error: "خطای سرور در درخواست بازیابی رمز عبور." },
-      { status: 500 }
-    );
+    return apiErrorResponse("POST /api/auth/forgot/request", err, "خطای سرور در درخواست بازیابی رمز عبور.");
   }
 }

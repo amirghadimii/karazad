@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiErrorResponse } from "@/lib/api-error";
 import bcrypt from "bcryptjs";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";

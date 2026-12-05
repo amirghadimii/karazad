@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiErrorResponse } from "@/lib/api-error";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -135,7 +136,6 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (err) {
-    console.error("Register error:", err);
-    return NextResponse.json({ error: "خطای سرور در ثبت‌نام." }, { status: 500 });
+    return apiErrorResponse("POST /api/auth/register", err, "خطای سرور در ثبت‌نام.");
   }
 }

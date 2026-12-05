@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { apiErrorResponse } from "@/lib/api-error";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -100,7 +101,6 @@ export async function POST(request: Request) {
       },
     });
   } catch (err) {
-    console.error("Login error:", err);
-    return NextResponse.json({ error: "خطای سرور در ورود." }, { status: 500 });
+    return apiErrorResponse("POST /api/auth/login", err, "خطای سرور در ورود.");
   }
 }
