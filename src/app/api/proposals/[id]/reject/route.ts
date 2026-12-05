@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { proposals, projects } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
@@ -32,14 +32,21 @@ export async function POST(
     .where(eq(projects.id, proposal.projectId))
     .limit(1);
 
-  if (!project || project.employerId !== user.id) {
+  if (!project || project.deletedAt || project.employerId !== user.id) {
     return NextResponse.json({ error: "دسترسی غیرمجاز." }, { status: 403 });
+  }
+
+  if (proposal.status !== "pending") {
+    return NextResponse.json(
+      { error: "فقط پیشنهادهای در انتظار بررسی قابل رد کردن هستند." },
+      { status: 409 }
+    );
   }
 
   await db
     .update(proposals)
     .set({ status: "rejected" })
-    .where(eq(proposals.id, proposalId));
+    .where(and(eq(proposals.id, proposalId), eq(proposals.status, "pending")));
 
   return NextResponse.json({ ok: true, status: "rejected" });
 }

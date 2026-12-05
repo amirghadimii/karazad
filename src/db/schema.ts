@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable("users", {
   id: text("id").primaryKey(),
@@ -75,16 +75,20 @@ export const proposals = sqliteTable("proposals", {
   createdAt: text("created_at").notNull(),
 });
 
-export const agreements = sqliteTable("agreements", {
-  id: text("id").primaryKey(),
-  projectId: text("project_id").notNull(),
-  employerId: text("employer_id").notNull(),
-  freelancerId: text("freelancer_id").notNull(),
-  agreedAmount: integer("agreed_amount").notNull(),
-  status: text("status").notNull().default("active"), // active | completed | cancelled
-  createdAt: text("created_at").notNull(),
-  completedAt: text("completed_at"),
-});
+export const agreements = sqliteTable(
+  "agreements",
+  {
+    id: text("id").primaryKey(),
+    projectId: text("project_id").notNull(),
+    employerId: text("employer_id").notNull(),
+    freelancerId: text("freelancer_id").notNull(),
+    agreedAmount: integer("agreed_amount").notNull(),
+    status: text("status").notNull().default("active"), // active | completed | cancelled
+    createdAt: text("created_at").notNull(),
+    completedAt: text("completed_at"),
+  },
+  (table) => [uniqueIndex("uq_agreements_project_id").on(table.projectId)]
+);
 
 export const messages = sqliteTable("messages", {
   id: text("id").primaryKey(),
