@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً ۱۵ دقیقه دیگر دوباره تلاش کنید.",
+            "تعداد تلاش‌های احراز هویت بیش از حد مجاز است. لطفاً ۱۵ دقیقه دیگر دوباره تلاش کنید.",
         },
         { status: 429, headers: { "Retry-After": String(gate.retryAfterSec) } }
       );
@@ -126,6 +126,7 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     });
 
+    await consumeRateLimit(rateKey, AUTH_LIMIT, AUTH_WINDOW_MS);
     await createSessionCookie(id);
     return NextResponse.json(
       {
