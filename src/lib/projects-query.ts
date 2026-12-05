@@ -6,13 +6,13 @@ import {
   eq,
   gte,
   isNull,
-  like,
   lte,
   or,
   sql,
 } from "drizzle-orm";
 import { getDb } from "@/db";
 import { categories, projects, users } from "@/db/schema";
+import { buildSafeContainsFilter, normalizeSearchQuery } from "@/lib/search";
 
 export type ProjectQueryOptions = {
   q?: string;
@@ -27,7 +27,7 @@ export type ProjectQueryOptions = {
 
 export async function queryProjectsPage(opts: ProjectQueryOptions) {
   const db = await getDb();
-  const q = opts.q?.trim() || "";
+  const q = normalizeSearchQuery(opts.q);
   const category = opts.category?.trim() || "";
   const status = opts.status?.trim() || "";
   const sort = opts.sort || "newest";
@@ -37,7 +37,10 @@ export async function queryProjectsPage(opts: ProjectQueryOptions) {
   const conditions = [isNull(projects.deletedAt), eq(projects.isPrivate, 0)];
   if (q) {
     conditions.push(
-      or(like(projects.title, `%${q}%`), like(projects.description, `%${q}%`))!
+      or(
+        buildSafeContainsFilter(projects.title, q),
+        buildSafeContainsFilter(projects.description, q)
+      )!
     );
   }
   if (category) {

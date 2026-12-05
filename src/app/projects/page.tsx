@@ -40,18 +40,32 @@ export default async function ProjectsPage({
   const page = Math.max(1, Number(sp.page) || 1);
 
   const db = await getDb();
-  const [allCategories, result] = await Promise.all([
-    db.select().from(categories),
-    queryProjectsPage({
-      q,
-      category: categorySlug || undefined,
-      minBudget,
-      maxBudget,
-      sort,
-      page,
-      limit: PAGE_SIZE,
-    }),
-  ]);
+  let allCategories: (typeof categories.$inferSelect)[] = [];
+  let result: Awaited<ReturnType<typeof queryProjectsPage>> = {
+    projects: [],
+    total: 0,
+    page: 1,
+    limit: PAGE_SIZE,
+    totalPages: 1,
+  };
+  let queryError = false;
+  try {
+    [allCategories, result] = await Promise.all([
+      db.select().from(categories),
+      queryProjectsPage({
+        q,
+        category: categorySlug || undefined,
+        minBudget,
+        maxBudget,
+        sort,
+        page,
+        limit: PAGE_SIZE,
+      }),
+    ]);
+  } catch (err) {
+    console.error("ProjectsPage query error:", err);
+    queryError = true;
+  }
 
   const items = result.projects;
   const totalCount = result.total;
@@ -145,7 +159,11 @@ export default async function ProjectsPage({
         </button>
       </form>
 
-      {items.length === 0 ? (
+      {queryError ? (
+        <div className="bg-[var(--surface)] border border-red-300 rounded-[16px] p-8 text-center text-sm text-red-700">
+          خطا در دریافت پروژه‌ها. لطفاً دوباره تلاش کنید.
+        </div>
+      ) : items.length === 0 ? (
         <div className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-8 text-center text-sm text-[var(--muted)]">
           پروژه‌ای با این فیلترها یافت نشد.
         </div>

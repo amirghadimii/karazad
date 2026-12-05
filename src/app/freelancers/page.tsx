@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { and, desc, eq, isNull, like, or, gte } from "drizzle-orm";
+import { and, desc, eq, isNull, or, gte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, categories } from "@/db/schema";
 import { getAvatarUrl } from "@/lib/media";
 import { BLUR_DATA_URL } from "@/lib/image";
+import { buildSafeContainsFilter } from "@/lib/search";
 import { Star, MapPin, CheckCircle2, Search, ChevronRight, ChevronLeft } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -31,54 +32,76 @@ export default async function FreelancersPage({
   const page = Math.max(1, Number(sp.page) || 1);
 
   const db = await getDb();
-  const allCategories = await db.select().from(categories);
-  const selectedCat = allCategories.find((c) => c.slug === categorySlug);
+  let allCategories: (typeof categories.$inferSelect)[] = [];
+  let allList: {
+    id: string;
+    name: string;
+    title: string | null;
+    city: string | null;
+    skills: string | null;
+    ratingAvg: number;
+    ratingCount: number;
+    completedProjects: number;
+    createdAt: string;
+  }[] = [];
+  let queryError = false;
 
-  const conditions = [
-    eq(users.role, "freelancer"),
-    eq(users.isBlocked, 0),
-    isNull(users.deletedAt),
-  ];
+  try {
+    allCategories = await db.select().from(categories);
+    const selectedCat = allCategories.find((c) => c.slug === categorySlug);
 
-  if (q) {
-    conditions.push(
-      or(
-        like(users.name, `%${q}%`),
-        like(users.title, `%${q}%`),
-        like(users.skills, `%${q}%`)
-      )!
-    );
-  }
-  if (selectedCat) {
-    const keyword = selectedCat.name.split(" ")[0];
-    conditions.push(
-      or(like(users.title, `%${keyword}%`), like(users.bio, `%${keyword}%`))!
-    );
-  }
-  if (minRating && !Number.isNaN(minRating)) {
-    conditions.push(gte(users.ratingAvg, minRating));
-  }
+    const conditions = [
+      eq(users.role, "freelancer"),
+      eq(users.isBlocked, 0),
+      isNull(users.deletedAt),
+    ];
 
-  const allList = await db
-    .select({
-      id: users.id,
-      name: users.name,
-      title: users.title,
-      city: users.city,
-      skills: users.skills,
-      ratingAvg: users.ratingAvg,
-      ratingCount: users.ratingCount,
-      completedProjects: users.completedProjects,
-      createdAt: users.createdAt,
-    })
-    .from(users)
-    .where(and(...conditions))
-    .orderBy(
-      sort === "projects"
-        ? desc(users.completedProjects)
-        : desc(users.ratingAvg),
-      desc(users.completedProjects)
-    );
+    if (q) {
+      conditions.push(
+        or(
+          buildSafeContainsFilter(users.name, q),
+          buildSafeContainsFilter(users.title, q),
+          buildSafeContainsFilter(users.skills, q)
+        )!
+      );
+    }
+    if (selectedCat) {
+      const keyword = selectedCat.name.split(" ")[0];
+      conditions.push(
+        or(
+          buildSafeContainsFilter(users.title, keyword),
+          buildSafeContainsFilter(users.bio, keyword)
+        )!
+      );
+    }
+    if (minRating && !Number.isNaN(minRating)) {
+      conditions.push(gte(users.ratingAvg, minRating));
+    }
+
+    allList = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        title: users.title,
+        city: users.city,
+        skills: users.skills,
+        ratingAvg: users.ratingAvg,
+        ratingCount: users.ratingCount,
+        completedProjects: users.completedProjects,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(and(...conditions))
+      .orderBy(
+        sort === "projects"
+          ? desc(users.completedProjects)
+          : desc(users.ratingAvg),
+        desc(users.completedProjects)
+      );
+  } catch (err) {
+    console.error("FreelancersPage query error:", err);
+    queryError = true;
+  }
 
   const totalCount = allList.length;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
@@ -162,6 +185,11 @@ export default async function FreelancersPage({
         </button>
       </form>
 
+      {queryError ? (
+        <div className="bg-[var(--surface)] border border-red-300 rounded-[16px] p-8 text-center text-sm text-red-700">
+          خطا در دریافت لیست فریلنسرها. لطفاً دوباره تلاش کنید.
+        </div>
+      ) : (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {items.map((fl) => {
           let skills: string[] = [];
@@ -258,6 +286,7 @@ export default async function FreelancersPage({
           );
         })}
       </div>
+      )}
 
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2 pt-4">
