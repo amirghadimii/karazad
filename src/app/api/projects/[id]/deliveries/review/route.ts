@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { deliveries, projects, agreements } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
@@ -23,6 +23,11 @@ export async function POST(
     return NextResponse.json({ error: "عملیات نامعتبر است." }, { status: 400 });
   }
 
+  const deliveryId = typeof body.deliveryId === "string" ? body.deliveryId.trim() : "";
+  if (!deliveryId) {
+    return NextResponse.json({ error: "شناسه تحویل الزامی است." }, { status: 400 });
+  }
+
   const db = await getDb();
   const [project] = await db
     .select()
@@ -30,8 +35,37 @@ export async function POST(
     .where(eq(projects.id, projectId))
     .limit(1);
 
-  if (!project || project.employerId !== user.id) {
+  if (!project) {
+    return NextResponse.json({ error: "پروژه یافت نشد." }, { status: 404 });
+  }
+  if (project.employerId !== user.id) {
     return NextResponse.json({ error: "دسترسی غیرمجاز." }, { status: 403 });
+  }
+  if (project.status === "disputed") {
+    return NextResponse.json(
+      { error: "به‌دلیل اختلاف، بررسی تحویل قفل است." },
+      { status: 403 }
+    );
+  }
+
+  const [delivery] = await db
+    .select()
+    .from(deliveries)
+    .where(and(eq(deliveries.id, deliveryId), eq(deliveries.projectId, projectId)))
+    .limit(1);
+
+  if (!delivery) {
+    return NextResponse.json({ error: "تحویل یافت نشد." }, { status: 404 });
+  }
+
+  if (
+    (delivery.status !== "submitted" && delivery.status !== "pending_review") ||
+    project.status !== "pending_review"
+  ) {
+    return NextResponse.json(
+      { error: "این تحویل قبلاً بررسی شده یا در انتظار بررسی نیست." },
+      { status: 409 }
+    );
   }
 
   const now = new Date().toISOString();
@@ -42,19 +76,20 @@ export async function POST(
         { status: 400 }
       );
     }
-    if (body.deliveryId) {
-      await db
+
+    await db.batch([
+      db
         .update(deliveries)
         .set({ status: "revision_requested" })
-        .where(eq(deliveries.id, body.deliveryId));
-    }
-    await db
-      .update(projects)
-      .set({
-        status: "revision_requested",
-        revisionCount: project.revisionCount + 1,
-      })
-      .where(eq(projects.id, projectId));
+        .where(and(eq(deliveries.id, deliveryId), eq(deliveries.projectId, projectId))),
+      db
+        .update(projects)
+        .set({
+          status: "revision_requested",
+          revisionCount: project.revisionCount + 1,
+        })
+        .where(eq(projects.id, projectId)),
+    ]);
 
     return NextResponse.json({
       ok: true,
@@ -64,20 +99,20 @@ export async function POST(
   }
 
   // approve -> completed (NO money movement)
-  if (body.deliveryId) {
-    await db
+  await db.batch([
+    db
       .update(deliveries)
       .set({ status: "approved" })
-      .where(eq(deliveries.id, body.deliveryId));
-  }
-  await db
-    .update(projects)
-    .set({ status: "completed" })
-    .where(eq(projects.id, projectId));
-  await db
-    .update(agreements)
-    .set({ status: "completed", completedAt: now })
-    .where(eq(agreements.projectId, projectId));
+      .where(and(eq(deliveries.id, deliveryId), eq(deliveries.projectId, projectId))),
+    db
+      .update(projects)
+      .set({ status: "completed" })
+      .where(eq(projects.id, projectId)),
+    db
+      .update(agreements)
+      .set({ status: "completed", completedAt: now })
+      .where(eq(agreements.projectId, projectId)),
+  ]);
 
   return NextResponse.json({ ok: true, projectStatus: "completed" });
 }
