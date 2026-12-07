@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { and, desc, eq, isNull, or, gte } from "drizzle-orm";
 import { getDb } from "@/db";
 import { users, categories } from "@/db/schema";
-import { getAvatarUrl } from "@/lib/media";
-import { BLUR_DATA_URL } from "@/lib/image";
 import { buildSafeContainsFilter } from "@/lib/search";
-import { Star, MapPin, CheckCircle2, Search, ChevronRight, ChevronLeft } from "lucide-react";
+import { Star, CheckCircle2, Search, ChevronRight, ChevronLeft } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -37,7 +34,7 @@ export default async function FreelancersPage({
     id: string;
     name: string;
     title: string | null;
-    city: string | null;
+    bio: string | null;
     skills: string | null;
     ratingAvg: number;
     ratingCount: number;
@@ -83,7 +80,7 @@ export default async function FreelancersPage({
         id: users.id,
         name: users.name,
         title: users.title,
-        city: users.city,
+        bio: users.bio,
         skills: users.skills,
         ratingAvg: users.ratingAvg,
         ratingCount: users.ratingCount,
@@ -190,7 +187,7 @@ export default async function FreelancersPage({
           خطا در دریافت لیست فریلنسرها. لطفاً دوباره تلاش کنید.
         </div>
       ) : (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="max-w-[760px] mx-auto space-y-10">
         {items.map((fl) => {
           let skills: string[] = [];
           try {
@@ -198,82 +195,70 @@ export default async function FreelancersPage({
           } catch {
             skills = [];
           }
-          const extraSkills = Math.max(0, skills.length - 3);
+          const extraSkills = Math.max(0, skills.length - 8);
+          const bioText = fl.bio?.trim() || "";
           return (
-            <div
-              key={fl.id}
-              className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col justify-between gap-4 h-full shadow-editorial"
-            >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Image
-                      src={getAvatarUrl(fl.id)}
-                      alt={fl.name}
-                      width={56}
-                      height={56}
-                      sizes="56px"
-                      placeholder="blur"
-                      blurDataURL={BLUR_DATA_URL}
-                      className="w-14 h-14 rounded-full object-cover border border-[var(--border)] shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <h2 className="font-bold text-base text-[var(--ink)] truncate">
-                          {fl.name}
-                        </h2>
-                        <CheckCircle2 className="w-4 h-4 text-[var(--accent-interactive)] shrink-0" />
-                      </div>
-                      <p className="text-xs text-[var(--muted)] truncate">
-                        {fl.title || "فریلنسر"}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums">
+            <article key={fl.id} className="space-y-3">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                  <h2 className="font-bold text-base text-[var(--ink)] min-w-0">
+                    <Link
+                      href={`/freelancers/${fl.id}`}
+                      className="text-[var(--brand)] hover:underline"
+                    >
+                      {fl.name}
+                    </Link>
+                  </h2>
+                  <CheckCircle2 className="w-4 h-4 text-[var(--accent-interactive)] shrink-0" />
                   {fl.ratingAvg >= 4.9 && (
                     <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--amber)]/15 text-[#92400E]">
                       فریلنسر برتر
                     </span>
                   )}
+                </div>
+
+                {!bioText && (
+                  <p className="text-xs text-[var(--muted)] truncate">
+                    {fl.title || "فریلنسر"}
+                  </p>
+                )}
+
+                <div className="text-xs tabular-nums">
                   <span className="inline-flex items-center gap-1 font-bold text-[var(--ink)]">
                     <Star className="w-3.5 h-3.5 fill-current text-[var(--amber)]" />
-                    {fl.ratingAvg.toLocaleString("fa-IR")} ({fl.ratingCount.toLocaleString("fa-IR")} نظر)
-                  </span>
-                  <span className="text-[var(--muted)]">
-                    • {fl.completedProjects.toLocaleString("fa-IR")} پروژه تکمیل‌شده
+                    {fl.ratingAvg.toLocaleString("fa-IR")} ({fl.ratingCount.toLocaleString("fa-IR")} نظر کارفرما)
                   </span>
                 </div>
+              </div>
 
-                <div className="text-xs text-[var(--muted)]">
-                  سابقه همکاری با سهراب کریمی
-                  {fl.city && (
-                    <span className="ms-2 inline-flex items-center gap-1">
-                      • <MapPin className="w-3 h-3" /> {fl.city}
-                    </span>
-                  )}
-                </div>
+              {bioText && (
+                <p className="text-sm text-[var(--muted)] line-clamp-3 leading-7">
+                  {bioText}
+                </p>
+              )}
 
-                <div className="flex flex-wrap gap-1.5">
-                  {skills.slice(0, 3).map((s) => (
-                    <span
-                      key={s}
-                      className="px-2.5 py-0.5 rounded-md text-[11px] bg-[var(--surface-muted)] text-[var(--ink)]"
-                    >
+              <div className="text-xs text-[var(--muted)]">
+                سابقه همکاری با سهراب کریمی
+              </div>
+
+              {skills.length > 0 && (
+                <div className="text-xs text-[var(--ink)] leading-6 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                  {skills.slice(0, 8).map((s, idx) => (
+                    <span key={s} className="inline-flex items-center gap-1.5">
+                      {idx > 0 && <span className="text-[var(--muted)]">•</span>}
                       <bdi>{s}</bdi>
                     </span>
                   ))}
                   {extraSkills > 0 && (
-                    <span className="px-2 py-0.5 rounded-md text-[11px] bg-[var(--surface-muted)] text-[var(--muted)] tabular-nums">
+                    <span className="text-[var(--muted)] tabular-nums">
                       +{extraSkills.toLocaleString("fa-IR")}
                     </span>
                   )}
                 </div>
+              )}
 
-                <div className="text-xs font-bold text-[var(--brand)]">
-                  نرخ: توافقی (تومان) — بدون درصد
-                </div>
+              <div className="text-xs font-bold text-[var(--brand)]">
+                نرخ: توافقی (تومان) — بدون درصد
               </div>
 
               <Link
@@ -282,7 +267,7 @@ export default async function FreelancersPage({
               >
                 مشاهده پروفایل
               </Link>
-            </div>
+            </article>
           );
         })}
       </div>

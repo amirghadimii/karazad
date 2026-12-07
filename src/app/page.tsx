@@ -273,16 +273,16 @@ export default async function HomePage() {
                   <p className="text-xs text-[var(--muted)] line-clamp-2 leading-6">
                     {proj.description}
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {projSkills.slice(0, 3).map((s) => (
-                      <span
-                        key={s}
-                        className="px-2 py-0.5 rounded-md text-[11px] bg-[var(--surface-muted)] text-[var(--ink)]"
-                      >
-                        <bdi>{s}</bdi>
-                      </span>
-                    ))}
-                  </div>
+                  {projSkills.length > 0 && (
+                    <div className="text-xs text-[var(--ink)] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                      {projSkills.slice(0, 3).map((s, idx) => (
+                        <span key={s} className="inline-flex items-center gap-1.5">
+                          {idx > 0 && <span className="text-[var(--muted)]">•</span>}
+                          <bdi>{s}</bdi>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2 pt-3 border-t border-[var(--border)] text-xs">
@@ -293,9 +293,8 @@ export default async function HomePage() {
                       — بدون درصد
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-[var(--muted)]">
+                  <div className="text-[11px] text-[var(--muted)]">
                     <span>{pCount.toLocaleString("fa-IR")} پیشنهاد</span>
-                    <span>کارفرما: {proj.employerName || "کارفرما"}</span>
                   </div>
                 </div>
               </Link>
@@ -353,27 +352,15 @@ export default async function HomePage() {
                 className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col justify-between gap-4 shadow-editorial hover:border-[var(--brand)] transition-colors"
               >
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3">
-                    <Image
-                      src={getAvatarUrl(fl.id)}
-                      alt={fl.name}
-                      width={48}
-                      height={48}
-                      sizes="48px"
-                      placeholder="blur"
-                      blurDataURL={BLUR_DATA_URL}
-                      className="w-12 h-12 rounded-full object-cover border border-[var(--border)] shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-sm text-[var(--ink)] truncate">
-                          {fl.name}
-                        </span>
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-interactive)] shrink-0" />
-                      </div>
-                      <div className="text-xs text-[var(--muted)] truncate">
-                        {fl.title || "فریلنسر"}
-                      </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-bold text-sm text-[var(--ink)] truncate">
+                        {fl.name}
+                      </span>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-interactive)] shrink-0" />
+                    </div>
+                    <div className="text-xs text-[var(--muted)] truncate">
+                      {fl.title || "فریلنسر"}
                     </div>
                   </div>
 
@@ -387,26 +374,23 @@ export default async function HomePage() {
                     سابقه همکاری با سهراب کریمی
                   </div>
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {flSkills.slice(0, 3).map((s) => (
-                      <span
-                        key={s}
-                        className="px-2 py-0.5 rounded-md text-[11px] bg-[var(--surface-muted)] text-[var(--ink)]"
-                      >
-                        <bdi>{s}</bdi>
-                      </span>
-                    ))}
-                  </div>
+                  {flSkills.length > 0 && (
+                    <div className="text-xs text-[var(--ink)] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                      {flSkills.slice(0, 3).map((s, sIdx) => (
+                        <span key={s} className="inline-flex items-center gap-1.5">
+                          {sIdx > 0 && <span className="text-[var(--muted)]">•</span>}
+                          <bdi>{s}</bdi>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="space-y-2 pt-3 border-t border-[var(--border)] text-xs tabular-nums">
-                  <div className="flex items-center justify-between">
+                  <div>
                     <span className="inline-flex items-center gap-1 font-bold text-[var(--ink)]">
                       <Star className="w-3.5 h-3.5 fill-current text-[var(--amber)]" />
                       {fl.ratingAvg.toLocaleString("fa-IR")} ({fl.ratingCount.toLocaleString("fa-IR")} نظر)
-                    </span>
-                    <span className="text-[var(--muted)]">
-                      {fl.completedProjects.toLocaleString("fa-IR")} پروژه
                     </span>
                   </div>
                   <div className="text-[var(--brand)] font-bold">

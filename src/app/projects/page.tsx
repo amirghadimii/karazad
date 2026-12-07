@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { getDb } from "@/db";
 import { categories } from "@/db/schema";
-import { Briefcase, Clock, Search, ChevronRight, ChevronLeft } from "lucide-react";
+import { Briefcase, Clock, MessageSquare, Search, ChevronRight, ChevronLeft } from "lucide-react";
 import { getProjectStatusLabel } from "@/lib/status";
-import { getAvatarUrl, getCategoryCoverUrl } from "@/lib/media";
-import { BLUR_DATA_URL } from "@/lib/image";
 import { queryProjectsPage } from "@/lib/projects-query";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +15,17 @@ export const metadata: Metadata = {
 };
 
 const PAGE_SIZE = 6;
+
+function formatRemainingTime(deadline: string): string {
+  const diffMs = new Date(deadline).getTime() - Date.now();
+  if (Number.isNaN(diffMs) || diffMs <= 0) {
+    return "مهلت به پایان رسیده";
+  }
+  const totalHours = Math.floor(diffMs / 3600000);
+  const days = Math.floor(totalHours / 24);
+  const hours = totalHours % 24;
+  return `${days.toLocaleString("fa-IR")} روز و ${hours.toLocaleString("fa-IR")} ساعت`;
+}
 
 export default async function ProjectsPage({
   searchParams,
@@ -72,7 +80,6 @@ export default async function ProjectsPage({
   const totalPages = result.totalPages;
   const currentPage = result.page;
 
-  const catMap = new Map(allCategories.map((c) => [c.id, c]));
 
   function buildUrl(nextPage: number) {
     const params = new URLSearchParams();
@@ -168,9 +175,8 @@ export default async function ProjectsPage({
           پروژه‌ای با این فیلترها یافت نشد.
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="divide-y divide-[var(--border)]">
           {items.map((proj) => {
-            const cat = catMap.get(proj.categoryId);
             const isUrgent =
               new Date(proj.deadline).getTime() - Date.now() <= 15 * 86400000 &&
               proj.budgetMin >= 5000000;
@@ -181,26 +187,15 @@ export default async function ProjectsPage({
               skills = [];
             }
             const propCount = proj.proposalCount || 0;
+            const remainingLabel = formatRemainingTime(proj.deadline);
 
             return (
-              <div
+              <article
                 key={proj.id}
-                className="bg-[var(--surface)] border border-[var(--border)] rounded-[16px] p-6 flex flex-col justify-between gap-4 h-full shadow-editorial"
+                className="py-6 first:pt-2 grid grid-cols-1 md:grid-cols-[1fr_240px] gap-6 items-start"
               >
-                <div className="space-y-3">
-                  <div className="relative w-full h-32 rounded-[12px] border border-[var(--border)] overflow-hidden">
-                    <Image
-                      src={getCategoryCoverUrl(cat?.slug || proj.categoryId)}
-                      alt={cat?.name || proj.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      placeholder="blur"
-                      blurDataURL={BLUR_DATA_URL}
-                      className="object-cover"
-                    />
-                  </div>
-
-                  <div className="flex items-start justify-between gap-2">
+                <div className="space-y-3 min-w-0">
+                  <div className="flex flex-wrap items-start gap-2">
                     <Link
                       href={`/projects/${proj.id}`}
                       className="font-bold text-base text-[var(--brand)] hover:underline"
@@ -210,74 +205,62 @@ export default async function ProjectsPage({
                     <span className="shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[var(--success)]/10 text-[var(--success)]">
                       {getProjectStatusLabel(proj.status)}
                     </span>
+                    {isUrgent && (
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--danger)]/10 text-[var(--danger)]">
+                        فوری
+                      </span>
+                    )}
+                    {proj.budgetMax >= 15000000 && (
+                      <span className="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--amber)]/15 text-[#92400E]">
+                        برجسته
+                      </span>
+                    )}
                   </div>
 
                   <p className="text-xs text-[var(--muted)] line-clamp-2 leading-6">
                     {proj.description}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {skills.slice(0, 3).map((s) => (
-                      <span
-                        key={s}
-                        className="px-2.5 py-0.5 rounded-md text-[11px] bg-[var(--surface-muted)] text-[var(--ink)]"
-                      >
-                        <bdi>{s}</bdi>
-                      </span>
-                    ))}
-                    {isUrgent && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--danger)]/10 text-[var(--danger)]">
-                        فوری
-                      </span>
-                    )}
-                    {proj.budgetMax >= 15000000 && (
-                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--amber)]/15 text-[#92400E]">
-                        برجسته
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-3 pt-3 border-t border-[var(--border)]">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
-                    <span className="inline-flex items-center gap-1 text-[var(--ink)] font-bold">
-                      <Briefcase className="w-3.5 h-3.5 text-[var(--brand)]" />
-                      {proj.budgetMin.toLocaleString("fa-IR")} تا{" "}
-                      {proj.budgetMax.toLocaleString("fa-IR")} تومان{" "}
-                      <span className="text-[var(--accent-interactive)] font-medium">
-                        — بدون درصد
-                      </span>
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[var(--muted)]">
-                      <Clock className="w-3.5 h-3.5" />
-                      {propCount.toLocaleString("fa-IR")} پیشنهاد • مهلت{" "}
-                      {new Date(proj.deadline).toLocaleDateString("fa-IR")}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs text-[var(--muted)]">
-                      <Image
-                        src={getAvatarUrl(proj.employerId)}
-                        alt={proj.employerName || "کارفرما"}
-                        width={24}
-                        height={24}
-                        sizes="24px"
-                        placeholder="blur"
-                        blurDataURL={BLUR_DATA_URL}
-                        className="w-6 h-6 rounded-full object-cover border border-[var(--border)]"
-                      />
-                      <span>{proj.employerName || "کارفرما"}</span>
+                  {skills.length > 0 && (
+                    <div className="text-xs text-[var(--ink)] flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                      <span className="text-[var(--muted)]">مهارت‌ها:</span>
+                      {skills.slice(0, 3).map((s, idx) => (
+                        <span key={s} className="inline-flex items-center gap-1.5">
+                          {idx > 0 && <span className="text-[var(--muted)]">•</span>}
+                          <bdi>{s}</bdi>
+                        </span>
+                      ))}
                     </div>
-                    <Link
-                      href={`/projects/${proj.id}`}
-                      className="h-10 px-4 rounded-[8px] border border-[var(--brand)] text-[var(--brand)] text-xs font-bold inline-flex items-center justify-center hover:bg-[var(--brand)] hover:text-white transition-colors"
-                    >
-                      مشاهده پروژه
-                    </Link>
-                  </div>
+                  )}
                 </div>
-              </div>
+
+                <div className="space-y-2.5 text-xs tabular-nums md:border-s md:border-[var(--border)] md:ps-5">
+                  <div className="flex items-center gap-1.5 text-[var(--muted)]">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span>{remainingLabel}</span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 text-[var(--muted)]">
+                    <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+                    <span>{propCount.toLocaleString("fa-IR")} پیشنهاد</span>
+                  </div>
+
+                  <div className="flex items-start gap-1.5 text-[var(--ink)] font-bold leading-5">
+                    <Briefcase className="w-3.5 h-3.5 text-[var(--brand)] shrink-0 mt-0.5" />
+                    <span>
+                      بودجه {proj.budgetMin.toLocaleString("fa-IR")} تا{" "}
+                      {proj.budgetMax.toLocaleString("fa-IR")} تومان — بدون درصد
+                    </span>
+                  </div>
+
+                  <Link
+                    href={`/projects/${proj.id}`}
+                    className="h-10 w-full rounded-[8px] border border-[var(--brand)] text-[var(--brand)] text-xs font-bold inline-flex items-center justify-center hover:bg-[var(--brand)] hover:text-white transition-colors"
+                  >
+                    مشاهده پروژه
+                  </Link>
+                </div>
+              </article>
             );
           })}
         </div>
